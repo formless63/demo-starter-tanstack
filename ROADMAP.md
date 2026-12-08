@@ -1,6 +1,6 @@
 # Starter roadmap
 
-File UI, Observability and Rich Text share published netlibs primitives for attachment headers, secret-key matching and link validation.
+File UI, Observability, Invoice Ninja, Medusa and Stripe share published netlibs primitives for attachment headers, secret-key matching and provider endpoint checks.
 
 ## Current baseline: complete
 

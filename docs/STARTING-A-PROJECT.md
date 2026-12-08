@@ -255,7 +255,7 @@ Remove application imports, the component and its browser fixture scripts/packag
 
 ## Rich Text removal
 
-Remove the Rich Text imports, `src/integrations/rich-text`, `/rich-text-test` reference route and `e2e/rich-text.e2e.ts`, fixture scripts and package scripts. Remove `@formless63/editor-core`, the three `@tiptap` packages and client Vite optimizeDeps entries, then reinstall, regenerate routes, typecheck and rebuild. Preserve user documents. Keep reusable authoring assets if desired. Details and generated-consumer removal are in [the contract](../capabilities/rich-text/CAPABILITY.md).
+Remove the Rich Text imports, `src/integrations/rich-text`, `/rich-text-test` reference route and `e2e/rich-text.e2e.ts`, fixture scripts and package scripts. Remove the three `@tiptap` packages and client Vite optimizeDeps entries, then reinstall, regenerate routes, typecheck and rebuild. Preserve user documents. Keep reusable authoring assets if desired. Details and generated-consumer removal are in [the contract](../capabilities/rich-text/CAPABILITY.md).
 
 ## Remove File UI
 

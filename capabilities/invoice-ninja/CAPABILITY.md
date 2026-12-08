@@ -1,5 +1,7 @@
 # Invoice Ninja v1
 
+Endpoint validation shares the published `@formless63/provider-http` URL rules while preserving this capability’s deployment and literal loopback restrictions.
+
 Status: done and reference-enabled after complete combined lifecycle, browser, pinned native-provider and canonical production/CI acceptance. Clean consumers remain opt-in. Hard dependencies are Jobs and Webhooks. Organizations, Audit Log and Notifications remain optional application composition. See [evaluation](../../docs/evaluations/INVOICE_NINJA_MODULE_EVALUATION.md).
 
 ## Boundary

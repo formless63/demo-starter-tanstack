@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { isLoopbackHost, normalizeBaseUrl } from "@formless63/provider-http";
 import { connectionId, parse, StripeCapabilityError } from "./contract";
 export interface StripeConnection {
 	id: string;
@@ -19,38 +20,29 @@ export function validateConnection(input: StripeConnection): StripeConnection {
 	if (input.webhookSecrets.some((s) => !/^whsec_[A-Za-z0-9]+$/.test(s)))
 		throw new StripeCapabilityError("unconfigured");
 	if (input.endpoint) {
-		let url: URL;
 		try {
-			url = new URL(input.endpoint);
+			const url = new URL(input.endpoint);
+			if (url.pathname !== "/") throw new StripeCapabilityError("unconfigured");
+			const authority =
+				/^https?:\/\/(\[[^\]]+\]|[^:/?#]+)(?::[0-9]+)?(?:\/|$)/i.exec(
+					input.endpoint,
+				)?.[1] ?? "";
+			const literal = authority.startsWith("[")
+				? authority.slice(1, -1)
+				: authority;
+			const localEnvironment = ["development", "test"].includes(
+				process.env.NODE_ENV ?? "development",
+			);
+			normalizeBaseUrl(input.endpoint, {
+				provider: "Stripe",
+				allowLoopbackHttp:
+					localEnvironment &&
+					isIP(literal) !== 0 &&
+					isLoopbackHost(url.hostname),
+			});
 		} catch {
 			throw new StripeCapabilityError("unconfigured");
 		}
-		const authority =
-			/^https?:\/\/(\[[^\]]+\]|[^:/?#]+)(?::[0-9]+)?(?:\/|$)/i.exec(
-				input.endpoint,
-			)?.[1] ?? "";
-		const literal = authority.startsWith("[")
-			? authority.slice(1, -1)
-			: authority;
-		const loopback =
-			(isIP(literal) === 4 && literal.startsWith("127.")) ||
-			(isIP(literal) === 6 && url.hostname === "[::1]");
-		if (
-			url.username ||
-			url.password ||
-			url.hash ||
-			url.search ||
-			url.pathname !== "/" ||
-			(url.protocol !== "https:" &&
-				!(
-					url.protocol === "http:" &&
-					["development", "test"].includes(
-						process.env.NODE_ENV ?? "development",
-					) &&
-					loopback
-				))
-		)
-			throw new StripeCapabilityError("unconfigured");
 	}
 	return input;
 }

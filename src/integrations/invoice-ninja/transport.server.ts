@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { isLoopbackHost } from "@formless63/provider-http";
 import { InvoiceNinjaError } from "./errors";
 import { hasControls, opaqueId, parse } from "./validation";
 export const providerPin = {
@@ -19,9 +20,7 @@ export function validateConnection(
 			: authority?.split(":")[0];
 		const originalLiteral =
 			originalHost === host && isIP(originalHost ?? "") !== 0;
-		const loopback =
-			originalLiteral &&
-			((isIP(host) === 4 && host.split(".")[0] === "127") || host === "::1");
+		const loopback = originalLiteral && isLoopbackHost(host);
 		if (
 			value.baseUrl.includes("#") ||
 			authority?.includes("@") ||

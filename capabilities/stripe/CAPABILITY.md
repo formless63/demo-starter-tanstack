@@ -1,5 +1,7 @@
 # Stripe v1
 
+Endpoint validation shares the published `@formless63/provider-http` URL rules while preserving this capability’s deployment and literal loopback restrictions.
+
 Status: done and reference-enabled after full combined lifecycle, browser and canonical production/CI acceptance. Clean consumers remain opt-in. See [evaluation](../../docs/evaluations/STRIPE_MODULE_EVALUATION.md) for the accepted implementation revision and fixture limits.
 
 Stripe is independently optional (`defaultInstalled: false`), requires Jobs and Webhooks, and targets stripe-node 23.2.0 / request API `2026-11-18.endive`. Hosted Checkout payment mode supports approved existing one-time Prices and already-bound customers. It does not implement subscriptions, refunds, manual capture, payouts, Connect, card handling or financial policy. Identity/Organizations, Audit Log and Notifications remain optional application wiring.

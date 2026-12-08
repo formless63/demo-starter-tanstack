@@ -1,7 +1,5 @@
 # Rich Text / Tiptap capability
 
-Uses published `@formless63/editor-core` for link validation through its model entry point. The existing document format and renderer remain compatible with stored documents.
-
 Status: done; reference-enabled, opt-in (`defaultInstalled: false`). No hard capability dependencies, services, credentials, environment variables or migrations.
 
 ## Frozen v1 contract

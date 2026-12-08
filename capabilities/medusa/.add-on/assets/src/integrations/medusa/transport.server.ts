@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { isLoopbackHost, normalizeBaseUrl } from "@formless63/provider-http";
 import {
 	readBoundedBody,
 	WebhookVerificationError,
@@ -27,20 +28,12 @@ export function validateEndpoint(input: string, development = false) {
 		if (!match) throw 0;
 		const host = match[1].replace(/^\[|\]$/g, "");
 		const u = new URL(input);
-		const loopback =
-			(isIP(host) === 4 && host.startsWith("127.")) ||
-			(isIP(host) === 6 && host === "::1");
-		if (
-			u.username ||
-			u.password ||
-			u.hash ||
-			u.search ||
-			u.pathname !== "/" ||
-			(u.protocol !== "https:" &&
-				!(development && u.protocol === "http:" && loopback))
-		)
-			throw 0;
-		return u.origin;
+		if (u.pathname !== "/") throw new MedusaError("unconfigured");
+		return normalizeBaseUrl(input, {
+			provider: "Medusa",
+			allowLoopbackHttp:
+				development && isIP(host) !== 0 && isLoopbackHost(host),
+		});
 	} catch {
 		throw new MedusaError("unconfigured");
 	}
