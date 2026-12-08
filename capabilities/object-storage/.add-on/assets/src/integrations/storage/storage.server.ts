@@ -7,7 +7,6 @@ import {
 	createStorage as createStorageClient,
 	type ObjectMetadata,
 	type OperationHook,
-	StorageError as PackageStorageError,
 	storageOperations,
 } from "@formless63/s3-storage";
 import { storageConfig } from "./config.server";
@@ -68,16 +67,6 @@ export function validateParts(parts: { partNumber: number; etag: string }[]) {
 		return { PartNumber: number, ETag: part.etag };
 	});
 }
-async function withStorageError<T>(work: () => Promise<T>): Promise<T> {
-	try {
-		return await work();
-	} catch (error) {
-		if (error instanceof PackageStorageError)
-			throw new StorageError(error.code);
-		throw error;
-	}
-}
-
 export function createStorage(config = storageConfig(), hook?: OperationHook) {
 	const { client } = config;
 	const storage = createStorageClient(
@@ -95,17 +84,11 @@ export function createStorage(config = storageConfig(), hook?: OperationHook) {
 			prefix: config.prefix,
 			presignTtlSeconds: config.ttl,
 		},
-		(operation, work) => {
-			const translated = () => withStorageError(work);
-			return hook ? hook(operation, translated) : translated();
-		},
+		hook,
 	);
 	let provisioningClient: S3Client | undefined;
 	return {
 		...storage,
-		verifyUploadedObject: (
-			...args: Parameters<typeof storage.verifyUploadedObject>
-		) => withStorageError(() => storage.verifyUploadedObject(...args)),
 		getS3Client: () => (provisioningClient ??= new S3Client(client)),
 		close() {
 			storage.close();

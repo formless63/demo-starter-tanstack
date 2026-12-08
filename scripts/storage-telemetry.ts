@@ -15,7 +15,7 @@ import {
 } from "../src/integrations/observability/runtime.server";
 import { createStorage } from "../src/integrations/storage/storage.server";
 import { storageConfig } from "../src/integrations/storage/config.server";
-import { StorageError } from "../src/integrations/storage/errors.server";
+import { StorageContextError } from "../src/integrations/storage/errors.server";
 import { observeStorage } from "../src/lib/storage.server";
 const logs: string[] = [];
 const spans = new InMemorySpanExporter();
@@ -45,7 +45,7 @@ const signed = await storage.presignUpload("private-object-key", {
 });
 await assert.rejects(
 	observeStorage("put", async () => {
-		throw new StorageError("provider_error", { cause: new Error(signed.url) });
+		throw new StorageContextError("provider_error", { cause: new Error(signed.url) });
 	}),
 );
 await flushObservability();
