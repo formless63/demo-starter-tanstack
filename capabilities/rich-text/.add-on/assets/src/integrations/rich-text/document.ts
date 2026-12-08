@@ -1,3 +1,5 @@
+import { canonicalizeRichHref } from "@formless63/editor-core/model";
+
 /** Version 1 JSON contract. No HTML, network, editor or DOM dependency. */
 export type RichTextMark =
 	| { type: "bold" | "italic" | "strike" | "code" }
@@ -56,6 +58,7 @@ export function isSafeRichTextLink(value: unknown): value is string {
 		const url = new URL(value);
 		return (
 			["https:", "http:", "mailto:"].includes(url.protocol) &&
+			canonicalizeRichHref(value) !== null &&
 			!url.username &&
 			!url.password &&
 			(url.protocol === "mailto:" ? url.pathname.length > 0 : !!url.hostname)

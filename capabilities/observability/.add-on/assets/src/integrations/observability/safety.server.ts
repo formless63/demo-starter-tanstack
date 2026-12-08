@@ -1,3 +1,5 @@
+import { isSensitiveKey } from "@formless63/json-redact";
+
 const sensitiveNames = new Set([
 	"authorization",
 	"cookie",
@@ -84,6 +86,7 @@ export function sanitize(
 		if (omittedNames.has(name)) continue;
 		result[key] =
 			sensitiveNames.has(name) ||
+			isSensitiveKey(key) ||
 			extras.has(name) ||
 			/(?:password|secret|token|databaseurl)$/.test(name)
 				? "[Redacted]"

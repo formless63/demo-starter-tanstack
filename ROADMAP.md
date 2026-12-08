@@ -1,5 +1,7 @@
 # Starter roadmap
 
+File UI, Observability and Rich Text share published netlibs primitives for attachment headers, secret-key matching and link validation.
+
 ## Current baseline: complete
 
 All **29 capability modules** are implemented as TanStack custom add-ons, enabled in the full reference application and verified through the catalog-driven CI matrix. Every capability remains **opt-in for a clean consumer** (`defaultInstalled: false`).

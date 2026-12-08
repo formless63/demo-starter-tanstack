@@ -1,5 +1,7 @@
 # Observability capability
 
+Uses published `@formless63/json-redact` for shared sensitive-key matching. The starter also applies request-field exclusions, bounded recursion and safe error handling.
+
 Status: done; optional (`defaultInstalled: false`). Enabled in the reference app for continuous verification. Evaluation: `docs/evaluations/OBSERVABILITY_MODULE_EVALUATION.md`.
 
 ## Requirements

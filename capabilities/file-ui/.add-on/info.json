@@ -16,6 +16,7 @@
   "author": "TanStack Launchpad",
   "license": "MIT",
   "packageAdditions": {
+    "dependencies": { "@formless63/file-delivery": "0.1.0" },
     "scripts": {
       "file-ui:unit": "bun scripts/file-ui-unit.ts",
       "file-ui:protocol": "bun scripts/file-ui-protocol.ts",

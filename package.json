@@ -135,6 +135,9 @@
     "pwa:packaging": "bun scripts/pwa-packaging.ts"
   },
   "dependencies": {
+    "@formless63/editor-core": "0.3.0",
+    "@formless63/file-delivery": "0.1.0",
+    "@formless63/json-redact": "0.1.0",
     "@aws-sdk/client-s3": "3.1186.0",
     "@aws-sdk/s3-request-presigner": "3.1186.0",
     "@base-ui/react": "1.9.0",

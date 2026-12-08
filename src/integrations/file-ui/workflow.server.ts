@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { fileDelivery } from "@formless63/file-delivery";
 import type { createStorage } from "../storage/storage.server";
 import {
 	type FileContext,
@@ -261,16 +262,16 @@ export function createFileWorkflow(options: {
 				.storage()
 				.getObject(row.key, { signal: ctx.signal });
 			if (!object.body) throw new FileError("unavailable");
-			return {
-				body: object.body,
-				headers: {
-					"Content-Type": "application/octet-stream",
-					"Content-Disposition": `attachment; filename="download"; filename*=UTF-8''${encodeURIComponent(row.name).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`,
-					"X-Content-Type-Options": "nosniff",
-					"Cache-Control": "private, no-store",
-					"Content-Security-Policy": "sandbox; default-src 'none'",
-				},
+			const headers: Record<string, string> = {
+				...fileDelivery({
+					contentType: null,
+					filename: row.name,
+					download: true,
+				}).headers,
+				"Cache-Control": "private, no-store",
+				"Content-Security-Policy": "sandbox; default-src 'none'",
 			};
+			return { body: object.body, headers };
 		},
 		/** Server/operator only: stop/fence all prior writers BEFORE asserting this; expiry alone is insufficient. */
 		async reconcile(
