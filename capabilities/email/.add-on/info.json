@@ -15,7 +15,8 @@
   "license": "MIT",
   "packageAdditions": {
     "dependencies": {
-      "nodemailer": "10.6.4"
+      "nodemailer": "10.6.4",
+      "@formless63/smtp-email": "0.1.0"
     },
     "devDependencies": {
       "@types/nodemailer": "8.0.2"

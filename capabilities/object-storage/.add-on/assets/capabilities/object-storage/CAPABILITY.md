@@ -1,5 +1,7 @@
 # Object Storage capability
 
+Private object operations use the netlibs S3 package. Raw SDK access is reserved for provisioning and provider fixture commands. Operations make a single attempt.
+
 Status: done; optional (`defaultInstalled: false`). Enabled in the reference application for continuous verification. Evaluation: `docs/evaluations/OBJECT_STORAGE_MODULE_EVALUATION.md`. Root application enablement is separate from consumer defaults.
 
 ## Requirements
@@ -49,7 +51,7 @@ None. No file tables, attachment records, upload-intent persistence, or hidden s
 
 ### Runtime processes
 
-Inside the existing server process. `checkStorage()` performs non-mutating HEAD bucket; it is not automatically a global readiness dependency. `close()` releases client resources for scripts. SDK connection timeout is 3 seconds, request timeout 15 seconds, max three attempts; streaming transfer lifecycle belongs to its consumer.
+Inside the existing server process. `checkStorage()` performs non-mutating HEAD bucket; it is not automatically a global readiness dependency. `close()` releases client resources for scripts. SDK connection timeout is 3 seconds, request timeout 15 seconds, one attempt; streaming transfer lifecycle belongs to its consumer.
 
 ### Compose/infrastructure
 

@@ -1,4 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
+import {
+	createInvoiceNinjaClient,
+	InvoiceNinjaError as ProviderInvoiceNinjaError,
+} from "@formless63/invoice-ninja-client";
 import { and, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { z } from "zod";
@@ -609,6 +613,54 @@ export function createInvoiceNinja(w: Wiring) {
 	}
 	async function fetchState(b: Binding, signal: Signal) {
 		const c = await connection(b.connectionId, signal);
+		// The read-only package normalizes fields. A custom currency resolver still
+		// receives the raw provider record it was configured to inspect.
+		if (
+			/^[A-Za-z0-9_-]{1,128}$/.test(b.remoteId) &&
+			(b.resourceKind === "client" || !w.resolveCurrency)
+		) {
+			try {
+				const client = createInvoiceNinjaClient({
+					...validateConnection(c),
+					allowLoopbackHttp: ["development", "test"].includes(
+						process.env.NODE_ENV ?? "",
+					),
+				});
+				if (b.resourceKind === "client") {
+					const state = await client.getClient(b.remoteId, signal);
+					return { id: state.id };
+				}
+				const state = await client.getInvoice(b.remoteId, signal);
+				const statuses = [
+					"draft",
+					"sent",
+					"partial",
+					"paid",
+					"cancelled",
+					"reversed",
+				];
+				return {
+					id: state.id,
+					number: state.number,
+					status_id: String(statuses.indexOf(state.status) + 1),
+					amount: state.amount,
+					balance: state.balance,
+					is_deleted: state.deleted,
+					updated_at: state.updatedAt
+						? (state.updatedAt.getTime() / 1000).toFixed(3)
+						: null,
+				};
+			} catch (error) {
+				if (!(error instanceof ProviderInvoiceNinjaError)) throw error;
+				if (error.kind === "not_found") return null;
+				if (error.kind === "aborted") throw new InvoiceNinjaError("cancelled");
+				if (error.kind === "timeout")
+					throw new InvoiceNinjaError("deadline_exceeded");
+				if (error.kind === "rate_limited" || error.kind === "unavailable")
+					throw new InvoiceNinjaError("unavailable");
+				throw new InvoiceNinjaError("unsupported");
+			}
+		}
 		const response = await providerRequest(c, b.resourceKind, b.remoteId, {
 			signal,
 		});

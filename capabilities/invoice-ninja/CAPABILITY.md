@@ -1,5 +1,7 @@
 # Invoice Ninja v1
 
+Ordinary read-only reconciliation uses the netlibs Invoice Ninja client. Draft writes, ownership checks, and reads requiring raw provider fields stay in the application.
+
 Endpoint validation shares the published `@formless63/provider-http` URL rules while preserving this capability’s deployment and literal loopback restrictions.
 
 Status: done and reference-enabled after complete combined lifecycle, browser, pinned native-provider and canonical production/CI acceptance. Clean consumers remain opt-in. Hard dependencies are Jobs and Webhooks. Organizations, Audit Log and Notifications remain optional application composition. See [evaluation](../../docs/evaluations/INVOICE_NINJA_MODULE_EVALUATION.md).

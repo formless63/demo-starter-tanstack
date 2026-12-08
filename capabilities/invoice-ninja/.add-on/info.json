@@ -20,7 +20,8 @@
     "dependencies": {
       "@formless63/provider-http": "0.2.0",
       "zod": "^4.3.6",
-      "drizzle-orm": "^0.45.1"
+      "drizzle-orm": "^0.45.1",
+      "@formless63/invoice-ninja-client": "0.1.0"
     },
     "devDependencies": {
       "vitest": "^5.1.2"

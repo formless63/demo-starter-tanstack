@@ -201,6 +201,9 @@
     "@xyflow/react": "12.12.1",
     "i18next": "27.2.11",
     "react-i18next": "18.0.3",
+    "@formless63/s3-storage": "0.1.0",
+    "@formless63/smtp-email": "0.1.0",
+    "@formless63/invoice-ninja-client": "0.1.0",
     "mermaid": "12.3.0"
   },
   "devDependencies": {

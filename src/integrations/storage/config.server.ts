@@ -57,7 +57,7 @@ export function storageConfig(env: NodeJS.ProcessEnv = process.env) {
 			// Common portable checksum behavior, not provider-specific headers.
 			requestChecksumCalculation: "WHEN_REQUIRED",
 			responseChecksumValidation: "WHEN_REQUIRED",
-			maxAttempts: 3,
+			maxAttempts: 1,
 			requestHandler: { connectionTimeout: 3000, requestTimeout: 15000 },
 		};
 		field = "STORAGE_KEY_PREFIX";

@@ -1,5 +1,7 @@
 # Email capability
 
+SMTP delivery and verification use the netlibs SMTP package. The add-on owns environment configuration and Better Auth message formatting.
+
 Status: done. Optional foundational server capability (`defaultInstalled: false`); reference-app integration is tested separately. Evaluation: `docs/evaluations/EMAIL_MODULE_EVALUATION.md`.
 
 ## Requirements and boundaries

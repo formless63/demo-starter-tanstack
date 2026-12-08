@@ -1,4 +1,7 @@
-import nodemailer from "nodemailer";
+import {
+	createEmail as createEmailClient,
+	EmailError as PackageEmailError,
+} from "@formless63/smtp-email";
 import type SMTPTransport from "nodemailer/lib/smtp-transport";
 import {
 	address,
@@ -6,9 +9,8 @@ import {
 	type EmailConfig,
 	header,
 	resolveEmailConfig,
-	validateEmailConfig,
 } from "./config.server";
-import { EmailError, emailError } from "./errors.server";
+import { EmailError } from "./errors.server";
 
 export type { EmailAddress, EmailConfig } from "./config.server";
 export { resolveEmailConfig, validateEmailConfig } from "./config.server";
@@ -115,74 +117,36 @@ export function createEmail(
 	config?: EmailConfig,
 	observe?: EmailOperationHook,
 ) {
-	let transporter:
-		| ReturnType<
-				typeof nodemailer.createTransport<SMTPTransport.SentMessageInfo>
-		  >
-		| undefined;
-	let resolved: EmailConfig | undefined,
-		closed = false;
+	let email: ReturnType<typeof createEmailClient> | undefined;
+	let closed = false;
 	const ready = () => {
 		if (closed) throw new EmailError("configuration");
-		resolved ??= config ? validateEmailConfig(config) : resolveEmailConfig();
-		transporter ??= nodemailer.createTransport(smtpOptions(resolved));
-		return { config: resolved, transport: transporter };
+		email ??= createEmailClient(config ?? resolveEmailConfig(), observe);
+		return email;
 	};
-	async function perform<T>(
-		operation: EmailOperation,
-		work: () => Promise<T>,
-	): Promise<T> {
-		const safe = async () => {
-			try {
-				return await work();
-			} catch (error) {
-				throw emailError(error);
-			}
-		};
-		return observe ? observe(operation, safe) : safe();
+	async function run<T>(operation: () => Promise<T>) {
+		try {
+			return await operation();
+		} catch (error) {
+			if (error instanceof PackageEmailError)
+				throw new EmailError(
+					error.code === "cancelled" ? "unknown" : error.code,
+					error.retryable,
+				);
+			throw error;
+		}
 	}
 	return {
-		async verifyEmailTransport() {
-			const { config, transport } = ready();
-			return perform(
-				{ operation: "verify", security: config.security, recipientCount: 0 },
-				async () => {
-					await transport.verify();
-					return { verified: true as const };
-				},
-			);
-		},
-		async sendEmail(message: EmailMessage): Promise<EmailDelivery> {
-			const { config, transport } = ready();
-			const mail = validateMessage(message, config);
-			return perform(
-				{
-					operation: "send",
-					security: config.security,
-					recipientCount: mail.to.length + mail.cc.length + mail.bcc.length,
-				},
-				async () => {
-					// Exactly one attempt. A connection failure after acceptance is ambiguous.
-					const result = await transport.sendMail(mail);
-					const accepted = result.accepted.length,
-						rejected = result.rejected.length;
-					return {
-						outcome:
-							accepted === 0 ? "rejected" : rejected ? "partial" : "accepted",
-						accepted,
-						rejected,
-						messageId: result.messageId,
-					};
-				},
-			);
-		},
+		verifyEmailTransport: () => run(() => ready().verifyEmailTransport()),
+		sendEmail: (message: EmailMessage) => run(() => ready().sendEmail(message)),
 		close() {
-			transporter?.close();
-			transporter = undefined;
+			email?.close();
+			email = undefined;
 			closed = true;
 		},
 	};
 }
+
 let singleton: ReturnType<typeof createEmail> | undefined;
 export function getEmail() {
 	singleton ??= createEmail();

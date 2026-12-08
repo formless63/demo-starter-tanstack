@@ -10,12 +10,12 @@ await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const add
 // Disposable protocol credentials; confined to this loopback fixture process.
 Object.assign(process.env,{STORAGE_ENDPOINT:`http://127.0.0.1:${address.port}`,STORAGE_BUCKET:'ops-fixture',STORAGE_REGION:'fixture',STORAGE_ACCESS_KEY_ID:'fixture-key',STORAGE_SECRET_ACCESS_KEY:'fixture-secret',STORAGE_FORCE_PATH_STYLE:'true'});
 try{
- const ordinaryConfig=storageConfig();assert.equal(ordinaryConfig.client.maxAttempts,3);
- const ordinary=createStorage(ordinaryConfig);try{await assert.rejects(()=>ordinary.checkStorage());assert.deepEqual(requests,['HEAD','HEAD','HEAD']);}finally{ordinary.close();}
+ const ordinaryConfig=storageConfig();assert.equal(ordinaryConfig.client.maxAttempts,1);
+ const ordinary=createStorage(ordinaryConfig);try{await assert.rejects(()=>ordinary.checkStorage());assert.deepEqual(requests,['HEAD']);}finally{ordinary.close();}
  requests.length=0;
  const summary=createOpsInspector([{id:'storage',title:'Private storage',isConfigured:()=>true,inspect:inspectOpsStorage}]);
  assert.equal(requests.length,0);
  const result=await summary();assert.deepEqual(requests,['HEAD']);assert.equal(result.adapters[0].status,'unavailable');assert.equal(result.adapters[0].code,'inspection-failed');
  assert.ok(!JSON.stringify(result).includes('private-provider-detail'));assert.ok(!JSON.stringify(result).includes('fixture-secret'));
- console.info('Ordinary Storage retained three attempts; Ops 503 inspection made exactly one HEAD and returned a sanitized unavailable card');
+ console.info('Ordinary Storage and Ops each made exactly one HEAD and returned a sanitized unavailable card');
 }finally{await new Promise<void>(resolve=>server.close(()=>resolve()));}
