@@ -48,7 +48,7 @@ Medusa v1 (completed and reference-enabled) uses `src/integrations/medusa` for b
 
 Markdown / Code Content pins stable markdown-it 15.0.3 and Shiki 4.6.1. Explicit server-only fine-grained core/language/theme/Oniguruma imports never enter browser chunks. No new client dependency requires optimizer prebundling. Browser/removal fixtures use baseline Vite and Node APIs, avoiding Bun global fetch types in application TypeScript.
 
-Rich Text / Tiptap v1 pins React, ProseMirror bridge and Starter Kit together at 3.35.2; client execution stays dynamically imported after mount. File UI introduces no runtime package beyond existing Object Storage. Both are completed, reference-enabled and default-off after accepted source hosted gates; combined exact-head CI remains required before merge.
+Rich Text uses the netlibs editor, renderer and document model. Client editing loads after hydration and the host owns persistence. File UI uses the netlibs Markdown viewer for bounded, same-origin previews.
 
 Flow / Canvas stages native @xyflow/react 12.12.1 behind client-only enhancement. Root Vite noDiscovery has a scoped explicit @xyflow/react entry; preserve other dependencies/configuration. Module removal may prune this entry only if unused.
 

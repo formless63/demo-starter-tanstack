@@ -12,6 +12,7 @@ function createFixture(report: (metrics: Metrics) => void, alternate = false) {
 		{ id: "other", name: "other-scope.txt", type: "text/plain", size: 5, state: "ready" },
 	] : [
 		{ id: "report", name: "report.pdf", type: "application/pdf", size: 128, state: "ready" },
+		{ id: "markdown", name: "notes.md", type: "text/markdown", size: 80, state: "ready" },
 		{ id: "html", name: hostileName, type: "text/html", size: 64, state: "ready" },
 		{ id: "pending", name: "pending.txt", type: "text/plain", size: 3, state: "uploading" },
 		{ id: "cleanup", name: "cleanup.txt", type: "text/plain", size: 3, state: "cleanup-pending" },

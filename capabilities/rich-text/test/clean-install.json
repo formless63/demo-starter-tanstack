@@ -12,17 +12,14 @@
     "search"
   ],
   "expectedFiles": [
-    "src/integrations/rich-text/document.ts",
-    "src/integrations/rich-text/RichText.tsx",
-    "src/integrations/rich-text/editor.client.tsx",
-    "src/integrations/rich-text/Example.tsx",
     "capabilities/rich-text/CAPABILITY.md",
     "scripts/rich-text-browser.tsx",
     "scripts/rich-text-client.tsx",
     "scripts/rich-text-browser-checks.ts",
     "scripts/rich-text-remove.ts",
     "src/routes/rich-text-test.tsx",
-    "scripts/rich-text-html.ts"
+    "scripts/rich-text-html.ts",
+    "src/integrations/rich-text/NetlibsExample.tsx"
   ],
   "build": true,
   "verificationCommands": [
@@ -63,7 +60,7 @@
     ]
   ],
   "referenceVerification": {
-    "installedPath": "src/integrations/rich-text/RichText.tsx",
+    "installedPath": "src/integrations/rich-text/NetlibsExample.tsx",
     "commands": [
       [
         "bun",

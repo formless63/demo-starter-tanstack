@@ -20,7 +20,8 @@
     "src/components/file-ui.tsx",
     "src/integrations/file-ui/workflow.server.ts",
     "src/integrations/storage/storage.server.ts",
-    "capabilities/file-ui/CAPABILITY.md"
+    "capabilities/file-ui/CAPABILITY.md",
+    "src/components/file-markdown-preview.tsx"
   ],
   "build": true,
   "verificationCommands": [

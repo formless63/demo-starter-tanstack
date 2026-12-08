@@ -1,6 +1,10 @@
 import type { z } from "zod";
 import type { db } from "../../db";
-import { type ExportCell, validateColumns } from "./csv.server";
+import {
+	type ExportCell,
+	type SpreadsheetLayout,
+	validateColumns,
+} from "./csv.server";
 import {
 	opaqueId,
 	requireInput,
@@ -12,6 +16,7 @@ export interface Definition<T = unknown> {
 	name: string;
 	version: string;
 	columns: readonly string[];
+	spreadsheet?: SpreadsheetLayout;
 	rowSchema: z.ZodType<T>;
 	authorize(
 		tx: Transaction,

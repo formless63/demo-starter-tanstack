@@ -19,8 +19,8 @@ const directory = await mkdtemp(join(tmpdir(), "file-ui-browser-"));
 let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
 let server: ReturnType<typeof createServer> | undefined;
 try {
-	const bundlePath = join(directory, "client.js");
-	const result = spawnSync(process.execPath, ["build", join(dirname(fileURLToPath(import.meta.url)), "file-ui-client.tsx"), "--target=browser", "--minify", `--outfile=${bundlePath}`, "--define", 'process.env.NODE_ENV="production"'], { encoding: "utf8" });
+	const bundlePath = join(directory, "file-ui-client.js");
+	const result = spawnSync(process.execPath, ["build", join(dirname(fileURLToPath(import.meta.url)), "file-ui-client.tsx"), "--target=browser", "--minify", `--outdir=${directory}`, "--define", 'process.env.NODE_ENV="production"'], { encoding: "utf8" });
 	assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
 	const bundle = await readFile(bundlePath);
 	if (process.env.FILE_UI_BUILD_ONLY === "1") {
@@ -29,6 +29,12 @@ try {
 		server = createServer((request, response) => {
 			const path = new URL(request.url ?? "/", "http://127.0.0.1").pathname;
 			if (path === "/client.js") { response.writeHead(200, { "content-type": "application/javascript" }).end(bundle); return; }
+			if (path === "/fixture-download/markdown") {
+				response.writeHead(200, { "content-type": "application/octet-stream" }).end(
+					"# Private notes\n\n![Remote](https://images.example.test/tracker.png)",
+				);
+				return;
+			}
 			if (path.startsWith("/fixture-download/")) { response.writeHead(200, { "content-type": "application/octet-stream", "content-disposition": 'attachment; filename="fixture.txt"', "x-content-type-options": "nosniff" }).end("fixture attachment\n"); return; }
 			if (path === "/favicon.ico") { response.writeHead(204).end(); return; }
 			if (path !== "/") { response.writeHead(404).end("Not found"); return; }
@@ -51,13 +57,23 @@ try {
 		await page.goto(baseUrl);
 		const ui = page.getByRole("region", { name: "Files", exact: true });
 		const table = ui.getByRole("table", { name: "Files", exact: true });
+		const external: string[] = [];
+		await page.route("https://images.example.test/**", (request) => {
+			external.push(request.request().url());
+			return request.abort();
+		});
+		await ui.getByRole("button", { name: "Preview Markdown" }).click();
+		await expect(ui.getByRole("heading", { name: "Private notes" })).toBeVisible();
+		await ui.getByRole("button", { name: "Close preview" }).click();
+		await expect(ui.getByRole("heading", { name: "Private notes" })).toHaveCount(0);
+		assert.deepEqual(external, []);
 		const status = ui.getByRole("status");
 		const input = ui.getByLabel("Choose a file", { exact: true });
 		const calls = page.getByLabel("Upload calls", { exact: true });
 		const row = (name: string) => table.getByRole("row").filter({ has: page.getByRole("rowheader", { name, exact: true }) });
 		const select = async (name: string, text = "file content", mimeType = "text/plain") => input.setInputFiles({ name, mimeType, buffer: Buffer.from(text) });
 		const mode = (value: string) => page.getByLabel("Next upload", { exact: true }).selectOption(value);
-		await expect(status).toHaveText("5 files loaded.");
+		await expect(status).toHaveText("6 files loaded.");
 		await expect(ui.getByRole("button", { name: "Upload file", exact: true })).toBeDisabled();
 		await expect(table.getByRole("link", { name: "Download report.pdf", exact: true })).toHaveAttribute("download", "report.pdf");
 		for (const name of ["pending.txt", "cleanup.txt", "removed.txt"]) await expect(row(name).getByRole("link")).toHaveCount(0);
@@ -181,7 +197,7 @@ try {
 		await page.getByRole("button", { name: "Toggle file UI", exact: true }).click();
 		await expect(status).toHaveText("1 file loaded.");
 		assert.deepEqual(errors, []);
-		console.info("File UI: actual SSR/hydration, metadata-only preview, attachment download, size bounds, retry identity, ambiguous outcomes, cancellation race, synchronous double-submit, stale-list rejection, removal cleanup and scope/unmount isolation passed");
+		console.info("File UI: actual SSR/hydration, inert Markdown preview, attachment download, size bounds, retry identity, ambiguous outcomes, cancellation race, synchronous double-submit, stale-list rejection, removal cleanup and scope/unmount isolation passed");
 	}
 } finally {
 	await browser?.close();

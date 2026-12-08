@@ -1,12 +1,14 @@
 # File UI capability
 
+Ready Markdown attachments up to 256 KiB can be previewed on demand through the same-origin download endpoint. The viewer enforces a byte ceiling, rejects redirects and suppresses external image and link destinations.
+
 Uses published `@formless63/file-delivery` for attachment response headers. Authorization, private caching and the restrictive content security policy are enforced by the starter.
 
 Status: done; reference-enabled and opt-in (`defaultInstalled: false`). Sole hard capability dependency: Object Storage. Root reference implementation passed exact-source hosted gates; combined exact-head CI remains required before integration merge. Evaluation: `docs/evaluations/FILE_UI_MODULE_EVALUATION.md`.
 
 ## Bounded v1 contract
 
-Reusable React `FileUI` accepts a caller-owned client. The workflow accepts explicit storage, trusted identity/policy, and atomic metadata adapters; no Drizzle, Better Auth, Jobs, Audit, Search, Notifications, root aliases or hidden startup work. Metadata preview only; no active document, HTML, SVG or inline image preview. Attachment-only download is deliberately safe for arbitrary uploaded bytes. No antivirus/content safety claim.
+Reusable React `FileUI` accepts a caller-owned client. The workflow accepts explicit storage, trusted identity/policy, and atomic metadata adapters; no Drizzle, Better Auth, Jobs, Audit, Search, Notifications, root aliases or hidden startup work. Inline previews are limited to inert Markdown. Attachment-only download is deliberately safe for arbitrary uploaded bytes. No antivirus/content safety claim.
 
 The raw upload proxy defaults to 10 MiB, configurable from 1 byte to 100 MiB. It counts actual streamed bytes before any reservation or S3 PUT, buffers only the configured bound, computes SHA-256, validates filename (1–180 characters, trimmed NFC, no path/control characters) and media type, then atomically reserves owner + idempotency key + generated opaque key. Fingerprint includes digest, actual size and canonical metadata. The caller never supplies owner or storage key. File IDs are opaque UUIDs. Optional expected digest/size must match actual body.
 

@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+	lazy,
+	Suspense,
+	useCallback,
+	useEffect,
+	useId,
+	useRef,
+	useState,
+} from "react";
 
 import type { FileView } from "../integrations/file-ui/contract";
 
@@ -23,6 +31,7 @@ export type FileUIProps = {
 	label?: string;
 };
 
+const MarkdownPreview = lazy(() => import("./file-markdown-preview"));
 const DEFAULT_MAX_BYTES = 10 * 1024 * 1024;
 const buttonClass =
 	"rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
@@ -70,6 +79,7 @@ function FileUISession({
 	if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0)
 		throw new RangeError("FileUI maxBytes must be a positive safe integer");
 	const id = useId();
+	const [previewId, setPreviewId] = useState<string | null>(null);
 	const [files, setFiles] = useState<FileView[]>([]);
 	const [selection, setSelection] = useState<{
 		file: File;
@@ -300,7 +310,7 @@ function FileUISession({
 				/>
 				<p id={`${id}-limit`} className="text-sm text-muted-foreground">
 					Maximum size: {formatBytes(maxBytes)}. Files are downloaded as
-					attachments. Only metadata is previewed here.
+					attachments. Markdown files up to 256 KiB can be previewed.
 				</p>
 				<p id={`${id}-selection`} className="break-all text-sm">
 					{selection
@@ -406,6 +416,33 @@ function FileUISession({
 												>
 													Download
 												</a>
+											)}
+											{url &&
+												/\.(?:md|markdown)$/i.test(file.name) &&
+												file.size <= 256 * 1024 && (
+													<button
+														type="button"
+														className={buttonClass}
+														aria-expanded={previewId === file.id}
+														onClick={() =>
+															setPreviewId(
+																previewId === file.id ? null : file.id,
+															)
+														}
+													>
+														{previewId === file.id
+															? "Close preview"
+															: "Preview Markdown"}
+													</button>
+												)}
+											{url && previewId === file.id && (
+												<Suspense fallback={<p>Loading preview…</p>}>
+													<MarkdownPreview
+														url={url}
+														name={file.name}
+														size={file.size}
+													/>
+												</Suspense>
 											)}
 											{file.state === "ready" && !url && (
 												<span>Download unavailable</span>

@@ -16,10 +16,10 @@ const config = defineConfig({
 				noDiscovery: true,
 				include: [
 					"@xyflow/react",
+					"@formless63/editor-react",
+					"@formless63/editor-renderer",
+					"@formless63/viewer-markdown",
 					"@tanstack/react-hotkeys",
-					"@tiptap/react",
-					"@tiptap/starter-kit",
-					"@tiptap/pm/state",
 					"recharts",
 					"use-sync-external-store/shim",
 					"use-sync-external-store/shim/with-selector",

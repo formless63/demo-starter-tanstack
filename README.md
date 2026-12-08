@@ -12,6 +12,8 @@ Acceptance verified on 2026-10-04: merged main `05fcf715483ef30bc56d5c1f40de77fe
 
 ## Start your application
 
+The reference app includes a netlibs rich-text editor at `/rich-text-test`, private Markdown previews in Files, and a spreadsheet CSV layout in Projects Import / Export.
+
 On GitHub, choose **Use this template → Create a new repository**, then clone your new repository. It starts with all 29 reference capabilities enabled. Use onboarding to select the capabilities for your application.
 
 Provide existing requirements, design artifacts and skill libraries, then ask your coding agent to **onboard this project** using the [onboarding workflow](docs/PROJECT-ONBOARDING.md). Review the proposed docs, capability choices, appearance and skill adaptations before approving customization. The [starting guide](docs/STARTING-A-PROJECT.md) retains manual setup and removal paths.

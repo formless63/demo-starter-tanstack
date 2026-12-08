@@ -8,7 +8,6 @@ export default defineConfig({
 			"capabilities/rich-text/test/**/*.fixture.tsx",
 		],
 		environment: "jsdom",
-		setupFiles: ["capabilities/rich-text/test/setup.ts"],
 		maxWorkers: 1,
 		fileParallelism: false,
 		restoreMocks: true,

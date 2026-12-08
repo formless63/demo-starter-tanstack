@@ -103,7 +103,7 @@ Combined provider migration metadata is final and cumulative: Invoice Ninja is j
 
 ## Rich Text boundary
 
-`src/integrations/rich-text/document.ts` and `RichText.tsx` are server-safe validation/rendering. Only the post-mount dynamic import loads `editor.client.tsx`; never import it into server execution. Strict bounded JSON, plain-text clipboard, safe URLs and caller-owned persistence/authorization; no new capability hard dependency. Completed and reference-enabled after accepted source hosted CI; combined exact-head CI gates integration merge.
+The netlibs renderer provides SSR output. The interactive netlibs editor loads in a client-only boundary; the host owns persistence, authorization and reference resolution.
 
 File UI (completed and reference-enabled) owns `src/integrations/file-ui` and `src/components/file-ui.tsx`; only Object Storage is required. Explicit atomic metadata/trusted-policy adapters isolate root Better Auth/PostgreSQL wiring. Root migration index14 SQL0016 and cumulative snapshot0014 are additive; all earlier bytes remain frozen. Ambiguous writers stay quarantined until independently stopped, metadata errors reread before deletion, cancellation never suppresses independent cleanup, and removal preserves stored files/receipts/schema/history. Contract: `capabilities/file-ui/CAPABILITY.md`.
 Markdown / Code Content: `src/integrations/markdown-code/markdown.server.ts` is explicitly server-only and has no application dependencies. Only whitelisted serializable nodes cross to `MarkdownContent`; no raw HTML/MDX/image fetch or untrusted code execution. Application functions own authorization and content retrieval. The `/markdown-test` route is root reference wiring, not an automatically installed add-on route.

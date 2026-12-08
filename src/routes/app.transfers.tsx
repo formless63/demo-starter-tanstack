@@ -8,6 +8,7 @@ export const Route = createFileRoute("/app/transfers")({
 function TransfersPage() {
 	const client = useQueryClient();
 	const exportKey = useRef<string | undefined>(undefined);
+	const [layout, setLayout] = useState("standard");
 	const [file, setFile] = useState<File | null>(null);
 	const [message, setMessage] = useState("");
 	const [busy, setBusy] = useState(false);
@@ -45,11 +46,16 @@ function TransfersPage() {
 		if (!file) return;
 		setBusy(true);
 		try {
-			const response = await fetch("/api/transfers-stage", {
-				method: "POST",
-				body: file,
-				headers: { "Content-Type": "text/csv" },
-			});
+			const response = await fetch(
+				layout === "spreadsheet"
+					? "/api/transfers-stage?layout=spreadsheet"
+					: "/api/transfers-stage",
+				{
+					method: "POST",
+					body: file,
+					headers: { "Content-Type": "text/csv" },
+				},
+			);
 			const result = await response.json();
 			if (!response.ok) setMessage(result.error?.message || "Upload failed");
 			else {
@@ -66,11 +72,23 @@ function TransfersPage() {
 		<section className="space-y-6">
 			<h1 className="text-3xl font-semibold">Import / Export Projects</h1>
 			<p>
-				CSV columns must be exactly name,description. Import creates new
-				personal Projects; reimport creates another copy. Spreadsheet-sensitive
-				strings gain an apostrophe on export.
+				Standard CSV requires name and description in that order. Spreadsheet
+				CSV also accepts reordered columns, aliases, and report preambles.
+				Import creates new personal Projects; reimport creates another copy.
+				Spreadsheet-sensitive strings gain an apostrophe on export.
 			</p>
 			<div className="flex flex-wrap items-end gap-3">
+				<label className="space-y-2">
+					CSV layout
+					<select
+						className="block rounded-lg border p-2"
+						value={layout}
+						onChange={(event) => setLayout(event.target.value)}
+					>
+						<option value="standard">Standard CSV</option>
+						<option value="spreadsheet">Spreadsheet CSV</option>
+					</select>
+				</label>
 				<label className="space-y-2">
 					Project CSV
 					<input

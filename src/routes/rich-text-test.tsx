@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RichTextExample } from "../integrations/rich-text/Example";
+import { NetlibsRichTextExample } from "../integrations/rich-text/NetlibsExample";
 export const Route = createFileRoute("/rich-text-test")({
-	component: RichTextExample,
+	component: NetlibsRichTextExample,
 });

@@ -683,6 +683,7 @@ export function createTransfers(deps: TransferDependencies) {
 					def.columns,
 					def.rowSchema,
 					config,
+					def.spreadsheet,
 				);
 				check();
 				await transaction(

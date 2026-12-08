@@ -250,3 +250,23 @@ describe("CSV fixed v1 contract", () => {
 		).toBe(60);
 	});
 });
+
+test("spreadsheet mode recognizes aliases and rejects ambiguous headers", () => {
+	const layout = {
+		headers: { name: ["Project"], description: ["Notes"] },
+		stopAt: (cells: readonly unknown[]) => cells[0] === "Grand total",
+	};
+	const read = (source: string) =>
+		parseImport(
+			Buffer.from(source),
+			["name", "description"],
+			schema,
+			config,
+			layout,
+		);
+	expect(
+		read("Report\nNotes,Project,Owner\nUseful,Example,Team\nGrand total,,"),
+	).toEqual([{ name: "Example", description: "Useful" }]);
+	expect(() => read("Name,Project,Notes\nA,B,Example")).toThrow(TransferError);
+	expect(() => csv("Notes,Project\nUseful,Example")).toThrow(TransferError);
+});

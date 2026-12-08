@@ -14,13 +14,17 @@ export const Route = createFileRoute("/api/transfers-stage")({
 				try {
 					const ctx = await transferRequestContext(request.headers);
 					if (!request.body) throw new TransferError("invalid-input");
-					// Filename, definition, scope and key are not accepted from the browser.
+					const layout = new URL(request.url).searchParams.get("layout");
+					if (layout !== null && layout !== "spreadsheet")
+						throw new TransferError("invalid-input");
+					// The browser chooses only between the two registered Projects layouts.
 					const source = Readable.fromWeb(
 						request.body as Parameters<typeof Readable.fromWeb>[0],
 					);
 					try {
 						const transfer = await applicationTransfers.stageImport(ctx, {
-							definition: "projects",
+							definition:
+								layout === "spreadsheet" ? "projects-spreadsheet" : "projects",
 							body: source,
 						});
 						return Response.json({ ok: true, transfer }, { status: 201 });

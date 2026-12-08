@@ -1,5 +1,7 @@
 # Import / Export capability
 
+A definition can opt into spreadsheet-style CSV parsing using netlibs messy-table. The Projects screen offers a separate spreadsheet layout with aliases, reordered columns and preambles. The default Projects CSV path keeps exact headers.
+
 Status: done. Optional (`defaultInstalled: false`); the root reference enables the personal Projects example. Evaluation: [docs/evaluations/IMPORT_EXPORT_MODULE_EVALUATION.md](../../docs/evaluations/IMPORT_EXPORT_MODULE_EVALUATION.md).
 
 ## Requirements and ownership

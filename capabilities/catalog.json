@@ -1145,7 +1145,7 @@
         "authentication"
       ],
       "externalRequirements": [],
-      "summary": "Asynchronous bulk data ingestion and export backed by durable jobs and objects.",
+      "summary": "Asynchronous bulk data ingestion and export backed by durable jobs and objects Supports opt-in spreadsheet layouts through messy-table.",
       "documentationPath": "capabilities/import-export/CAPABILITY.md",
       "evaluationDocument": "docs/evaluations/IMPORT_EXPORT_MODULE_EVALUATION.md",
       "agentSkill": ".agents/skills/import-export-change/SKILL.md",
@@ -1699,7 +1699,7 @@
       ],
       "baselineRequirements": [],
       "externalRequirements": [],
-      "summary": "Upload, browse, preview, and manage object-backed files Uses @formless63/file-delivery.",
+      "summary": "Upload, browse, preview, and manage object-backed files Uses @formless63/file-delivery Supports private Markdown previews with netlibs viewers.",
       "documentationPath": "capabilities/file-ui/CAPABILITY.md",
       "evaluationDocument": "docs/evaluations/FILE_UI_MODULE_EVALUATION.md",
       "agentSkill": ".agents/skills/capability-change/SKILL.md",
@@ -1742,7 +1742,7 @@
       ],
       "baselineRequirements": [],
       "externalRequirements": [],
-      "summary": "Bounded JSON rich-text editing with safe SSR, controlled changes and caller-owned persistence",
+      "summary": "Bounded JSON rich-text editing with safe SSR, controlled changes and caller-owned persistence Uses the netlibs editor and renderer.",
       "scripts": [
         "rich-text:browser"
       ],

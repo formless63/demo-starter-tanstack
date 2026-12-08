@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { column, normalizeHeader, readTable } from "@formless63/messy-table";
 import { parse } from "csv-parse/sync";
 import { stringify } from "csv-stringify/sync";
 import type { z } from "zod";
@@ -95,11 +96,70 @@ function lexicalBounds(text: string, maxRows: number) {
 	if (recordStart < text.length && records + 1 > maxRows + 1)
 		throw new TransferError("limit-exceeded");
 }
+export interface SpreadsheetLayout {
+	headers: Readonly<Record<string, readonly string[]>>;
+	stopAt?: (cells: readonly unknown[]) => boolean;
+}
+
+function exactRows(records: string[][], columns: readonly string[]) {
+	if (
+		!records.length ||
+		records[0].length !== columns.length ||
+		records[0].some((value, index) => value !== columns[index])
+	)
+		throw new TransferError("invalid-format");
+	return records.slice(1).map((record, index) => {
+		if (
+			record.length !== columns.length ||
+			(record.length === 1 && record[0] === "")
+		)
+			throw new TransferError("invalid-format");
+		return { record, row: index + 1 };
+	});
+}
+
+function spreadsheetRows(
+	records: string[][],
+	columns: readonly string[],
+	layout: SpreadsheetLayout,
+) {
+	const specs = Object.fromEntries(
+		columns.map((key) => [
+			key,
+			column([key, ...(layout.headers[key] ?? [])], {
+				required: true,
+				read: (cell: unknown) => ({
+					value: typeof cell === "string" ? cell : "",
+				}),
+			}),
+		]),
+	);
+	const table = readTable(records, specs, {
+		scanRows: 20,
+		stopAt: layout.stopAt,
+	});
+	if (!table || table.missing.length || table.problems.length)
+		throw new TransferError("invalid-format");
+	const header = records[table.headerRow].map(normalizeHeader);
+	for (const key of columns) {
+		const names = new Set(
+			[key, ...(layout.headers[key] ?? [])].map(normalizeHeader),
+		);
+		if (header.filter((value) => names.has(value)).length !== 1)
+			throw new TransferError("invalid-format");
+	}
+	return table.rows.map(({ values, rowNumber }) => ({
+		record: columns.map((key) => values[key] ?? ""),
+		row: rowNumber - 1,
+	}));
+}
+
 export function parseImport<T>(
 	bytes: Uint8Array,
 	columns: readonly string[],
 	schema: z.ZodType<T>,
 	config: TransferConfig,
+	spreadsheet?: SpreadsheetLayout,
 ) {
 	validateColumns(columns);
 	if (bytes.byteLength > config.maxBytes)
@@ -118,6 +178,7 @@ export function parseImport<T>(
 			columns: false,
 			cast: false,
 			trim: false,
+			relax_column_count: Boolean(spreadsheet),
 			delimiter: ",",
 			quote: '"',
 			escape: '"',
@@ -128,26 +189,17 @@ export function parseImport<T>(
 	} catch {
 		throw new TransferError("invalid-format");
 	}
-	if (
-		!records.length ||
-		records[0].length !== columns.length ||
-		records[0].some((c, i) => c !== columns[i])
-	)
-		throw new TransferError("invalid-format");
-	if (records.length - 1 > config.maxRows)
+	const recordsWithRows = spreadsheet
+		? spreadsheetRows(records, columns, spreadsheet)
+		: exactRows(records, columns);
+	if (recordsWithRows.length > config.maxRows)
 		throw new TransferError("limit-exceeded");
 	const rows: T[] = [];
 	const issues: ValidationIssue[] = [];
 	let count = 0;
 	let normalized = 0;
 	let outputNormalized = 0;
-	for (let i = 1; i < records.length; i++) {
-		const record = records[i];
-		if (
-			record.length !== columns.length ||
-			(record.length === 1 && record[0] === "")
-		)
-			throw new TransferError("invalid-format");
+	for (const { record, row } of recordsWithRows) {
 		const input = Object.create(null) as Record<string, string>;
 		columns.forEach((c, j) => {
 			input[c] = record[j];
@@ -172,7 +224,7 @@ export function parseImport<T>(
 							? issue.path[0]
 							: undefined;
 					issues.push({
-						row: i,
+						row,
 						...(field ? { field } : {}),
 						code: "invalid-value",
 					});
