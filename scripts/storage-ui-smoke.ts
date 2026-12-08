@@ -23,7 +23,7 @@ async function unauthorized(path: string, init: RequestInit = {}) {
 }
 const health = await json("/health");
 assert.equal(health.data.status, "healthy");
-assert.match(health.data.version, /^v?0\.13\.0$/);
+assert.match(health.data.version, /^v?0\.14\.0$/);
 const page = await request("/");
 assert.equal(page.ok, true);
 await page.arrayBuffer();
@@ -73,5 +73,5 @@ assert.equal(
 	true,
 );
 console.info(
-	"Noooste Garage UI v0.13.0: health, token rejection/login, Admin API and S3 reads passed",
+	"Noooste Garage UI v0.14.0: health, token rejection/login, Admin API and S3 reads passed",
 );

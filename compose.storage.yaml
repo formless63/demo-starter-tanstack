@@ -13,7 +13,7 @@ services:
     volumes: [rustfs-data:/data, rustfs-logs:/logs]
     restart: unless-stopped
   garage:
-    image: dxflrs/garage:v2.4.1
+    image: dxflrs/garage:v2.6.0
     profiles: [garage]
     command: ["/garage", "server", "--single-node", "--default-bucket"]
     environment:
@@ -28,7 +28,7 @@ services:
     volumes: [garage-data:/var/lib/garage/data, garage-meta:/var/lib/garage/meta]
     restart: unless-stopped
   garage-ui:
-    image: noooste/garage-ui:v0.13.0
+    image: noooste/garage-ui:v0.14.0
     profiles: [garage-ui]
     environment:
       GARAGE_UI_SERVER_HOST: 0.0.0.0
