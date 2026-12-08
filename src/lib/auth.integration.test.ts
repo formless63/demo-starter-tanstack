@@ -36,7 +36,7 @@ afterAll(async () => {
 	await db.delete(verification).where(like(verification.value, `%${address}%`));
 });
 
-describe("Better Auth 1.7.7 passwordless regression", () => {
+describe("Better Auth passwordless regression", () => {
 	it("keeps global identifier hashing unset and passwords disabled", () => {
 		const options: BetterAuthOptions = auth.options;
 		expect(options.verification?.storeIdentifier).toBeUndefined();

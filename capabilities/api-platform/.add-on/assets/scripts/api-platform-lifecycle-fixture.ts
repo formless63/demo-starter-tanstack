@@ -11,7 +11,7 @@ assert.equal(pluginRequire.resolve('@better-auth/core'),authRequire.resolve('@be
 for(const name of ['better-auth','@better-auth/core','@better-auth/drizzle-adapter','@better-auth/api-key']){
  const entry=(name==='@better-auth/api-key'?require:authRequire).resolve(name);
  const resolved=JSON.parse(await readFile(resolve(dirname(entry),'../package.json'),'utf8'));
- assert.equal(resolved.version,'1.7.7',`${name} release must align`);
+ assert.equal(resolved.version,'1.7.30',`${name} release must align`);
  console.info(`${name} ${resolved.version}`);
 }
 run(['run','db:migrate']);run(['run','api-platform:smoke']);run(['run','build']);

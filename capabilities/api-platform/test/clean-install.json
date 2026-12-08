@@ -49,7 +49,7 @@
       "PROJECT_DESCRIPTION_MAX_LENGTH = 1000"
     ],
     "package.json": [
-      "\"@better-auth/api-key\": \"1.7.7\""
+      "\"@better-auth/api-key\": \"1.7.30\""
     ]
   },
   "verificationCommands": [

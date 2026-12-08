@@ -5,9 +5,12 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import pg from 'pg';
 import {readFileSync} from 'node:fs';
 if(!process.cwd().includes('ops-addon-clean-install'))throw new Error('Disposable consumer required');
-if(JSON.parse(readFileSync('node_modules/better-auth/package.json','utf8')).version !== '1.7.7')throw new Error('Baseline Better Auth version mismatch');
-// Independent Ops must restore sessions and serve health with optional packages genuinely unavailable.
-for(const name of ['pg-boss','@aws-sdk/client-s3','redis','pino','@opentelemetry/api']){
+if(JSON.parse(readFileSync('node_modules/better-auth/package.json','utf8')).version !== '1.7.30')throw new Error('Baseline Better Auth version mismatch');
+// Better Auth can install the OpenTelemetry API as a peer. Ops must not install a provider SDK.
+const consumerDependencies = JSON.parse(readFileSync('package.json', 'utf8')).dependencies;
+if (consumerDependencies['@opentelemetry/api']) throw new Error('Ops added an OpenTelemetry dependency');
+// Independent Ops restores sessions and serves health without optional provider packages.
+for(const name of ['pg-boss','@aws-sdk/client-s3','redis','pino','@opentelemetry/sdk-trace']){
  let available=false;try{import.meta.resolve(name);available=true;}catch{}
  if(available)throw new Error(`Optional provider package unexpectedly available: ${name}`);
 }
