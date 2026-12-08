@@ -4,7 +4,7 @@ Status: done; optional (`defaultInstalled: false`). The reference application en
 
 ## Observable v1 contract
 
-No hard capability dependency. Node production runtime is baseline; Realtime, API Platform, Jobs and Observability are optional integrations. Pins: redis/node-redis 6.3.0 and official Valkey 9.1.2. Cache is server-only and ephemeral; namespacing is not authorization. No durable queue, session store, rate-limit product or distributed-lock correctness guarantee.
+No hard capability dependency. Node production runtime is baseline; Realtime, API Platform, Jobs and Observability are optional integrations. Pins: redis/node-redis 6.3.0 and official Valkey 9.2.1. Cache is server-only and ephemeral; namespacing is not authorization. No durable queue, session store, rate-limit product or distributed-lock correctness guarantee.
 
 Configuration is lazy on first operation: CACHE_URL requires redis:// or rediss:// with optional ACL credentials/numeric DB, no query/hash. CACHE_KEY_PREFIX defaults to app, 1–128 ASCII letters/digits/underscore/hyphen starting alphanumeric. CACHE_DEFAULT_TTL_SECONDS defaults to 300, range 1–86400. CACHE_MAX_VALUE_BYTES defaults to 1048576, range 1–1048576. URLs/credentials never enter errors/logs. Connection is fixed at 2 seconds, command/response at 5 seconds, each shutdown phase at most 5 seconds; queue maximum 1024. No environment timeout tuning. Normal rediss certificate/hostname verification remains enabled; private trust may use NODE_EXTRA_CA_CERTS.
 
@@ -34,7 +34,7 @@ bun run cache:unit
 bun run cache:compat
 ```
 
-Additive `compose.cache.yaml` pins official `valkey/valkey:9.1.2-alpine` and digest; binds loopback only (`CACHE_DEV_PORT` override). Disposable loopback service needs no auth. AOF and RDB snapshots are disabled; `/data` is tmpfs to override the image's volume declaration; no named/anonymous durable data volume. Normal `compose.yaml` is unchanged. Development down disposes only this ephemeral project.
+Additive `compose.cache.yaml` pins official `valkey/valkey:9.2.1-alpine` and digest; binds loopback only (`CACHE_DEV_PORT` override). Disposable loopback service needs no auth. AOF and RDB snapshots are disabled; `/data` is tmpfs to override the image's volume declaration; no named/anonymous durable data volume. Normal `compose.yaml` is unchanged. Development down disposes only this ephemeral project.
 
 Check is read-only PING. Smoke uses a unique own prefix, exact-key cleanup and no destructive scans; it never restarts user infrastructure. Compatibility owns an actual disposable Valkey container/project, runs the full same contract including safe restart/recovery, then tears down in finally. No production testing. `CACHE_COMPAT_NODE_SCRIPT` optionally runs a bundled smoke on Node 26 too. `bun run cache:telemetry` verifies reference signal safety without a backend.
 

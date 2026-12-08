@@ -8,7 +8,7 @@ Acceptance verified on 2026-10-04: merged main `05fcf715483ef30bc56d5c1f40de77fe
 
 ## Recommended agent-led onboarding
 
-1. Clone/generate the starter and reproduce dependencies.
+1. Choose **Use this template → Create a new repository** on GitHub, clone your new repository, and run `bun install --frozen-lockfile`. A GitHub template copy starts with the full reference app.
 2. Supply existing requirements, design documents/screenshots, migration material and skill libraries.
 3. Ask the coding agent to **onboard this project**, following `.agents/skills/project-onboarding/SKILL.md` or the portable prompt.
 4. Review inferred decisions, fill only remaining gaps, and inspect concrete document edits, capability plan, appearance/font choices and proposed skill imports/adaptations.

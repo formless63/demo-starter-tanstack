@@ -30,7 +30,7 @@ if (process.argv[2] === "worker") {
   }
   try {
     const allocator = createServer(); await new Promise<void>(resolve => allocator.listen(0,"127.0.0.1",resolve)); const allocated = allocator.address(); assert.ok(allocated && typeof allocated !== "string"); const selectedPort = allocated.port; await new Promise<void>(resolve=>allocator.close(()=>resolve()));
-    docker("run","-d","--name",name,"-p",`127.0.0.1:${selectedPort}:6379`,"valkey/valkey:9.1.2-alpine","valkey-server","--save","","--appendonly","no");
+    docker("run","-d","--name",name,"-p",`127.0.0.1:${selectedPort}:6379`,"valkey/valkey:9.2.1-alpine","valkey-server","--save","","--appendonly","no");
     const port = docker("port",name,"6379/tcp").split(":").at(-1);
     for (let i=0;i<100;i++) { try { if (docker("exec",name,"valkey-cli","ping")==="PONG") break; } catch {} await new Promise(r => setTimeout(r,100)); }
     for (let i=0;i<2;i++) {

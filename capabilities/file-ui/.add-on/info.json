@@ -24,8 +24,8 @@
       "file-ui:protocol:node": "bun build scripts/file-ui-protocol.ts --target=node --outfile=/tmp/file-ui-protocol-node.mjs && node /tmp/file-ui-protocol-node.mjs"
     },
     "devDependencies": {
-      "@playwright/test": "^1.55.0",
-      "vitest": "^3.2.4"
+      "@playwright/test": "^1.65.2",
+      "vitest": "^5.1.2"
     }
   },
   "envVars": []

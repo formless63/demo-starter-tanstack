@@ -22,7 +22,7 @@
       "drizzle-orm": "^0.45.1"
     },
     "devDependencies": {
-      "vitest": "^3.2.4"
+      "vitest": "^5.1.2"
     },
     "scripts": {
       "invoice-ninja:unit": "bun test src/integrations/invoice-ninja",

@@ -22,47 +22,42 @@ describe("fixed browser flag projection", () => {
 		});
 	});
 
-	it.each([
-		null,
-		[],
-		"true",
-		1,
-		{},
-		{ "beta.dashboard": "true" },
-	])("returns false for malformed projection %j", async (body) => {
-		expect(
-			await loadProductFlags(new AbortController().signal, jsonFetch(body)),
-		).toEqual(disabled);
-	});
+	it.each([null, [], "true", 1, {}, { "beta.dashboard": "true" }])(
+		"returns false for malformed projection %j",
+		async (body) => {
+			expect(
+				await loadProductFlags(new AbortController().signal, jsonFetch(body)),
+			).toEqual(disabled);
+		},
+	);
 
-	it.each([
-		"transport",
-		"invalid-json",
-		"http-error",
-	])("replaces a prior true projection after %s failure", async (failure) => {
-		const fetcher = vi.fn<typeof fetch>();
-		fetcher.mockResolvedValueOnce(new Response(JSON.stringify(enabled)));
-		if (failure === "transport")
-			fetcher.mockRejectedValueOnce(new TypeError("Synthetic rejection"));
-		else
-			fetcher.mockResolvedValueOnce(
-				new Response(failure === "invalid-json" ? "{" : "", {
-					status: failure === "http-error" ? 503 : 200,
-				}),
+	it.each(["transport", "invalid-json", "http-error"])(
+		"replaces a prior true projection after %s failure",
+		async (failure) => {
+			const fetcher = vi.fn<typeof fetch>();
+			fetcher.mockResolvedValueOnce(new Response(JSON.stringify(enabled)));
+			if (failure === "transport")
+				fetcher.mockRejectedValueOnce(new TypeError("Synthetic rejection"));
+			else
+				fetcher.mockResolvedValueOnce(
+					new Response(failure === "invalid-json" ? "{" : "", {
+						status: failure === "http-error" ? 503 : 200,
+					}),
+				);
+			let data: ProductFlags = await loadProductFlags(
+				new AbortController().signal,
+				fetcher,
 			);
-		let data: ProductFlags = await loadProductFlags(
-			new AbortController().signal,
-			fetcher,
-		);
-		expect(
-			isBetaDashboardEnabled({ data, isError: false, fetchStatus: "idle" }),
-		).toBe(true);
-		data = await loadProductFlags(new AbortController().signal, fetcher);
-		expect(data).toEqual(disabled);
-		expect(
-			isBetaDashboardEnabled({ data, isError: false, fetchStatus: "idle" }),
-		).toBe(false);
-	});
+			expect(
+				isBetaDashboardEnabled({ data, isError: false, fetchStatus: "idle" }),
+			).toBe(true);
+			data = await loadProductFlags(new AbortController().signal, fetcher);
+			expect(data).toEqual(disabled);
+			expect(
+				isBetaDashboardEnabled({ data, isError: false, fetchStatus: "idle" }),
+			).toBe(false);
+		},
+	);
 
 	it("refuses cached true on an error result", () => {
 		expect(

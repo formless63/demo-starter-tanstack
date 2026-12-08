@@ -29,7 +29,7 @@ RUN bun run build \
   && bun build scripts/stripe-durable-fixture.ts --target=node --outfile=.output/stripe-durable-fixture.mjs \
   && bun build scripts/ai-reference-smoke.ts --target=node --outfile=.output/ai-reference-smoke.mjs
 
-FROM node:26.13.1-alpine AS runtime
+FROM node:26.14.0-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0
 COPY --from=build --chown=node:node /app/.output ./.output

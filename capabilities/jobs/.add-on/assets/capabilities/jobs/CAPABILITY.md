@@ -20,7 +20,7 @@ The catalog records the independently installable TanStack add-on ID as `postgre
 
 ### Dependencies
 
-- `pg-boss` 12.35.0 is the queue implementation.
+- `pg-boss` 12.41.0 is the queue implementation.
 - `drizzle-orm` supplies the existing transaction API and SQL tag used by pg-boss's official Drizzle adapter.
 - `zod` validates payloads at enqueue and worker boundaries.
 
@@ -146,8 +146,8 @@ The clean Jobs fixture now explicitly typechecks, migrates/diagnoses/smokes and 
 
 ## Native handler context and process roles
 
-`defineJob` accepts existing payload-only handlers and an optional second argument `context?: JobHandlerContext` containing `{ id, signal, retryCount, retryLimit? }`. Workers request `includeMetadata: true` in pg-boss 12.35.0 and forward these native fields unchanged. `retryLimit` is the persisted per-job policy, including send-time overrides, not a value inferred from the registry. A signal can abort on expiration, shutdown, lost claim or ordinary completion; it alone does not imply a terminal failure. Handlers can pass it to cancellable work and must retain native retry settlement.
+`defineJob` accepts existing payload-only handlers and an optional second argument `context?: JobHandlerContext` containing `{ id, signal, retryCount, retryLimit? }`. Workers request `includeMetadata: true` in pg-boss 12.41.0 and forward these native fields unchanged. `retryLimit` is the persisted per-job policy, including send-time overrides, not a value inferred from the registry. A signal can abort on expiration, shutdown, lost claim or ordinary completion; it alone does not imply a terminal failure. Handlers can pass it to cancellable work and must retain native retry settlement.
 
 `createJobsBoss` selects an explicit role: `producer` (default) and `admin` disable scheduling/supervision/migration; `worker` enables scheduling/supervision with migration disabled; `migration` enables migration only. `JOBS_CONCURRENCY` defaults to 4 and accepts integers 1–100. Long-lived startup rejects missing/version-mismatched schemas but does not promise to detect all manual structural drift. Run `jobs:migrate` followed by `jobs:doctor` as release gates; doctor exits nonzero on drift. A current-version migration does not automatically repair manual drift. Apply a reviewed repair before continuing release.
 
-The transaction database guard still requires the same canonical host, port and database as the caller's domain transaction. Regression coverage includes commit/rollback, native retry overrides, payload-only compatibility, expiration/shutdown cancellation with retry, close/replacement, and disposable missing/version/drift release gates. Sources: [12.35.0 constructor](https://github.com/timgit/pg-boss/blob/12.35.0/docs/api/constructor.md), [workers](https://github.com/timgit/pg-boss/blob/12.35.0/docs/api/workers.md), and the locked `Job`/`JobWithMetadata` types.
+The transaction database guard still requires the same canonical host, port and database as the caller's domain transaction. Regression coverage includes commit/rollback, native retry overrides, payload-only compatibility, expiration/shutdown cancellation with retry, close/replacement, and disposable missing/version/drift release gates. Sources: [12.41.0 constructor](https://github.com/timgit/pg-boss/blob/12.41.0/docs/api/constructor.md), [workers](https://github.com/timgit/pg-boss/blob/12.41.0/docs/api/workers.md), and the locked `Job`/`JobWithMetadata` types.

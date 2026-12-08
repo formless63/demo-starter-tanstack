@@ -12,7 +12,7 @@
 	"packageAdditions": {
 		"dependencies": {
 			"drizzle-orm": "^0.45.1",
-			"pg-boss": "12.35.0",
+			"pg-boss": "12.41.0",
 			"zod": "^4.3.6"
 		},
 		"scripts": {

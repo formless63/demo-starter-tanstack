@@ -18,7 +18,7 @@ x-preview-environment: &preview-environment
 
 services:
   postgres:
-    image: postgres:18.1-alpine
+    image: postgres:18.7-alpine
     environment:
       POSTGRES_DB: preview
       POSTGRES_USER: preview
@@ -32,7 +32,7 @@ services:
     restart: unless-stopped
 
   mailpit:
-    image: axllent/mailpit:v1.31.3
+    image: axllent/mailpit:v1.34.1
     ports: ["${PREVIEW_BIND:-127.0.0.1}:${PREVIEW_MAIL_PORT:-8025}:8025"]
     restart: unless-stopped
 

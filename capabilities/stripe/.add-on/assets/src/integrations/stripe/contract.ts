@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const API_VERSION = "2026-09-30.endive" as const;
+export const API_VERSION = "2026-11-18.endive" as const;
 export const SDK_VERSION = "23.0.0";
 export const MAX_REQUEST = 256 * 1024;
 export const MAX_RESPONSE = 2 * 1024 * 1024;

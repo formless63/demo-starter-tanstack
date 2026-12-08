@@ -13,13 +13,12 @@ const selectable: ColorPolicy = {
 	userSelectable: true,
 };
 describe("color mode policy and pre-paint script", () => {
-	test.each([
-		"light",
-		"dark",
-		"system",
-	] as const)("accepts persisted %s", (preference) => {
-		expect(resolvePreference(preference, selectable)).toBe(preference);
-	});
+	test.each(["light", "dark", "system"] as const)(
+		"accepts persisted %s",
+		(preference) => {
+			expect(resolvePreference(preference, selectable)).toBe(preference);
+		},
+	);
 	test("system follows media while explicit modes do not", () => {
 		expect(resolvedMode("system", true)).toBe("dark");
 		expect(resolvedMode("system", false)).toBe("light");

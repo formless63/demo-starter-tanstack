@@ -14,10 +14,11 @@ it("migrates clean and existing Projects while retaining applied history and rec
 	const name = `search_${randomUUID().replaceAll("-", "")}`;
 	const target = new URL(url);
 	target.pathname = `/${name}`;
-	const pool = new pg.Pool({ connectionString: target.toString() });
+	const client = new pg.Client({ connectionString: target.toString() });
 	const folder = await mkdtemp(join(tmpdir(), "search-migration-"));
 	try {
 		await admin.query(`CREATE DATABASE "${name}"`);
+		await client.connect();
 		await cp("drizzle", folder, { recursive: true });
 		const journal = JSON.parse(
 			await readFile(join(folder, "meta/_journal.json"), "utf8"),
@@ -30,15 +31,15 @@ it("migrates clean and existing Projects while retaining applied history and rec
 			join(folder, "meta/_journal.json"),
 			JSON.stringify(journal),
 		);
-		await migrate(drizzle(pool), { migrationsFolder: folder });
-		await pool.query(
+		await migrate(drizzle(client), { migrationsFolder: folder });
+		await client.query(
 			`INSERT INTO "user" (id, name, email) VALUES ('before', 'Before', 'before@example.test'); INSERT INTO project (id, owner_id, name, description) VALUES ('before', 'before', 'Existing nebula', NULL)`,
 		);
-		const history = await pool.query(
+		const history = await client.query(
 			"SELECT hash FROM drizzle.__drizzle_migrations ORDER BY id",
 		);
-		await migrate(drizzle(pool), { migrationsFolder: "drizzle" });
-		const after = await pool.query(
+		await migrate(drizzle(client), { migrationsFolder: "drizzle" });
+		const after = await client.query(
 			"SELECT hash FROM drizzle.__drizzle_migrations ORDER BY id",
 		);
 		expect(after.rows.slice(0, history.rows.length)).toEqual(history.rows);
@@ -48,40 +49,40 @@ it("migrates clean and existing Projects while retaining applied history and rec
 		expect(after.rows).toHaveLength(currentJournal.entries.length);
 		expect(
 			(
-				await pool.query(
+				await client.query(
 					"SELECT id FROM project WHERE search_vector @@ websearch_to_tsquery('simple', 'nebula')",
 				)
 			).rows,
 		).toEqual([{ id: "before" }]);
-		await migrate(drizzle(pool), { migrationsFolder: "drizzle" });
+		await migrate(drizzle(client), { migrationsFolder: "drizzle" });
 		expect(
 			(
-				await pool.query(
+				await client.query(
 					"SELECT hash FROM drizzle.__drizzle_migrations ORDER BY id",
 				)
 			).rows,
 		).toEqual(after.rows);
-		await pool.query(
+		await client.query(
 			"DROP SCHEMA public CASCADE; DROP SCHEMA drizzle CASCADE; CREATE SCHEMA public",
 		);
-		await migrate(drizzle(pool), { migrationsFolder: "drizzle" });
+		await migrate(drizzle(client), { migrationsFolder: "drizzle" });
 		expect(
 			(
-				await pool.query(
+				await client.query(
 					"SELECT attgenerated FROM pg_attribute WHERE attrelid = 'project'::regclass AND attname = 'search_vector'",
 				)
 			).rows[0].attgenerated,
 		).toBe("s");
 		expect(
 			(
-				await pool.query(
+				await client.query(
 					"SELECT indexdef FROM pg_indexes WHERE indexname = 'project_search_vector_idx'",
 				)
 			).rows[0].indexdef,
 		).toContain("USING gin (search_vector)");
 	} finally {
-		await pool.end();
-		await admin.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
+		await client.end();
+		await admin.query(`DROP DATABASE IF EXISTS "${name}"`);
 		await admin.end();
 		await rm(folder, { recursive: true, force: true });
 	}

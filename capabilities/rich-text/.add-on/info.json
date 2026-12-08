@@ -15,12 +15,12 @@
   "license": "MIT",
   "packageAdditions": {
     "dependencies": {
-      "@tiptap/react": "3.31.4",
-      "@tiptap/pm": "3.31.4",
-      "@tiptap/starter-kit": "3.31.4"
+      "@tiptap/react": "3.35.2",
+      "@tiptap/pm": "3.35.2",
+      "@tiptap/starter-kit": "3.35.2"
     },
     "devDependencies": {
-      "@playwright/test": "1.63.0",
+      "@playwright/test": "1.65.2",
       "@types/bun": "1.4.2"
     },
     "scripts": {

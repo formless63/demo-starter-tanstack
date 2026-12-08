@@ -15,8 +15,8 @@ const port = (name: string, internal: number) => docker("port",name,`${internal}
 async function ready(url: string) { for(let i=0;i<100;i++) { try{if((await fetch(url,{signal:AbortSignal.timeout(500)})).ok)return;}catch{}await new Promise(r=>setTimeout(r,100)); }throw new Error("Disposable delivery service did not become healthy"); }
 try {
   const mailpit = `notification-mailpit-${suffix}`, ntfy = `notification-ntfy-${suffix}`; containers.push(mailpit,ntfy);
-  docker("run","-d","--name",mailpit,"-p","127.0.0.1::1025","-p","127.0.0.1::8025","-e","MP_MAX_MESSAGES=100","axllent/mailpit:v1.31.3");
-  docker("run","-d","--name",ntfy,"-p","127.0.0.1::80","binwiederhier/ntfy:v2.28.0","serve","--listen-http",":80","--cache-file","/tmp/ntfy.db");
+  docker("run","-d","--name",mailpit,"-p","127.0.0.1::1025","-p","127.0.0.1::8025","-e","MP_MAX_MESSAGES=100","axllent/mailpit:v1.34.1");
+  docker("run","-d","--name",ntfy,"-p","127.0.0.1::80","binwiederhier/ntfy:v2.38.3","serve","--listen-http",":80","--cache-file","/tmp/ntfy.db");
   const mailpitUrl = `http://127.0.0.1:${port(mailpit,8025)}`, ntfyUrl=`http://127.0.0.1:${port(ntfy,80)}`;
   await Promise.all([ready(`${mailpitUrl}/api/v1/messages`),ready(`${ntfyUrl}/v1/health`)]);
   process.env.PGBOSS_SCHEMA=schema; process.env.PGBOSS_DATABASE_URL=process.env.DATABASE_URL; process.env.PGBOSS_USE_LISTEN_NOTIFY="false";

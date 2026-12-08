@@ -32,9 +32,10 @@ test('preview uses one published image for app, worker and explicit migrations',
   expect(catalog.capabilities.every((entry: any) => entry.status === 'done' && entry.defaultInstalled === false)).toBe(true)
 })
 
-test('GHCR publishing is main-push-only and waits for every existing acceptance job', () => {
+test('GHCR publishing requires a manual run on reference main and waits for every existing acceptance job', () => {
   const job = workflow.jobs['publish-preview']
-  expect(job.if).toBe("github.event_name == 'push' && github.ref == 'refs/heads/main'")
+  expect(workflow.on).toHaveProperty('workflow_dispatch')
+  expect(job.if).toBe("github.event_name == 'workflow_dispatch' && github.repository == 'formless63/demo-starter-tanstack' && github.ref == 'refs/heads/main'")
   expect(job.needs).toEqual(workflow.jobs.verify ? ['verify', 'custom-add-ons'] : ['check', 'package-test'])
   expect(job.permissions).toEqual({ contents: 'read', packages: 'write' })
   const build = job.steps.find((step: any) => step.uses?.startsWith('docker/build-push-action@'))

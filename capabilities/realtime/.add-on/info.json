@@ -23,7 +23,7 @@
       "realtime:transport": "bun build scripts/realtime-transport-fixture.ts --target=node --outfile=/tmp/realtime-transport-fixture.mjs && node /tmp/realtime-transport-fixture.mjs"
     },
     "devDependencies": {
-      "crossws": "0.4.12"
+      "crossws": "0.4.17"
     }
   },
   "envVars": [

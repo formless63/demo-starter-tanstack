@@ -34,7 +34,7 @@ The defaults bind both web ports to loopback. For a private LAN/Tailscale host, 
 
 ## Images and updates
 
-Image: `ghcr.io/formless63/demo-starter-tanstack`. `latest` follows successful **main** CI; `sha-<full-commit-sha>` identifies a tested source revision. For reproducible deployments, pin a digest. PRs build/test but never publish. Publication uses the repository's ephemeral `GITHUB_TOKEN`, not a personal access token. The initial GHCR package may need its owner to change visibility to Public in package settings before anonymous pulls work; public GitHub source does not automatically make a new container package public.
+Image: `ghcr.io/formless63/demo-starter-tanstack`. `latest` follows successful manual **CI** runs on **main** in the reference repository; `sha-<full-commit-sha>` identifies a tested source revision. For reproducible deployments, pin a digest. To publish, select **Run workflow** on the reference repository’s **CI** workflow and choose **main**. The image publishes after verification and the add-on matrix pass. Pushes, pull requests, and runs in repositories created from the template skip publication. Publication uses the repository's ephemeral `GITHUB_TOKEN`, not a personal access token. The initial GHCR package may need its owner to change visibility to Public in package settings before anonymous pulls work; public GitHub source does not automatically make a new container package public.
 
 Publishing is an additional job after all existing root and capability checks succeed. It builds the existing Dockerfile for linux/amd64 with source/revision OCI labels. No application credentials enter the build. The preview Compose/auth-mail path is smoke-tested in CI before publication.
 

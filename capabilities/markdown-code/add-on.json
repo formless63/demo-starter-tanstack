@@ -15,11 +15,11 @@
   "license": "MIT",
   "packageAdditions": {
     "dependencies": {
-      "markdown-it": "15.0.2",
-      "shiki": "4.5.0"
+      "markdown-it": "15.0.3",
+      "shiki": "4.6.1"
     },
     "devDependencies": {
-      "@playwright/test": "1.63.0"
+      "@playwright/test": "1.65.2"
     },
     "scripts": {
       "markdown-code:unit": "bun scripts/markdown-code-unit.tsx",

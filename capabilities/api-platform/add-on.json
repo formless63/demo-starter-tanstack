@@ -16,17 +16,17 @@
   ],
   "packageAdditions": {
     "dependencies": {
-      "@better-auth/api-key": "1.7.7",
-      "@better-auth/core": "1.7.7",
-      "@scalar/api-reference-react": "^0.9.75",
+      "@better-auth/api-key": "1.7.30",
+      "@better-auth/core": "1.7.30",
+      "@scalar/api-reference-react": "^0.9.102",
       "@t3-oss/env-core": "^0.13.10",
-      "@tabler/icons-react": "^3.35.0",
-      "better-auth": "1.7.7",
+      "@tabler/icons-react": "^3.56.0",
+      "better-auth": "1.7.30",
       "zod": "^4.3.6",
-      "zod-openapi": "^6.0.2"
+      "zod-openapi": "^6.0.3"
     },
     "devDependencies": {
-      "@scalar/openapi-parser": "^0.29.8"
+      "@scalar/openapi-parser": "^0.29.33"
     },
     "scripts": {
       "db:generate": "drizzle-kit generate",

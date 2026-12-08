@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
@@ -14,7 +15,7 @@ jobs:
     outputs:
       capabilities: ${{ steps.catalog.outputs.capabilities }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7.0.1
       - id: catalog
         run: |
           capability_matrix=$(jq -c '[.capabilities[] | select((.status == "done" or .status == "in-progress") and .tanstackAddOn != null) | .id]' capabilities/catalog.json)
@@ -29,7 +30,7 @@ jobs:
       APP_BASE_URL: http://127.0.0.1:3000
     services:
       postgres:
-        image: postgres:18.1-alpine
+        image: postgres:18.7-alpine
         env:
           POSTGRES_DB: starter
           POSTGRES_USER: starter
@@ -45,10 +46,10 @@ jobs:
       matrix:
         capability: ${{ fromJSON(needs.add-on-matrix.outputs.capabilities) }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 26.13.1 }
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with: { node-version: 26.14.0 }
+      - uses: oven-sh/setup-bun@v2.2.0
         with: { bun-version-file: package.json }
       - name: Verify lifecycle runtime versions
         run: |
@@ -68,10 +69,10 @@ jobs:
       NODE_ENV: test
       REALTIME_TRANSPORTS: sse,websocket
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 26.13.1 }
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with: { node-version: 26.14.0 }
+      - uses: oven-sh/setup-bun@v2.2.0
         with: { bun-version-file: package.json }
       - name: Verify baseline runtime versions
         run: |
@@ -182,13 +183,13 @@ jobs:
   publish-preview:
     name: Publish GHCR preview
     needs: [verify, custom-add-ons]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'formless63/demo-starter-tanstack' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -197,7 +198,7 @@ jobs:
         env:
           REPOSITORY: ${{ github.repository }}
         run: echo "name=ghcr.io/${REPOSITORY,,}" >> "$GITHUB_OUTPUT"
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}

@@ -15,7 +15,7 @@
   "license": "MIT",
   "packageAdditions": {
     "dependencies": {
-      "redis": "6.3.0"
+      "redis": "6.4.0"
     },
     "scripts": {
       "cache:check": "bun scripts/cache-check.ts",

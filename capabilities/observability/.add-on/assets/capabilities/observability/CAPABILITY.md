@@ -16,7 +16,7 @@ Status: done; optional (`defaultInstalled: false`). Enabled in the reference app
 
 ### Dependencies
 
-Pino 10.3.1; OTel API 1.9.0; stable core, AsyncLocalStorage context manager, resources, trace SDK, Node trace provider, and metric SDK 2.11.0; OTLP/HTTP JSON trace and metric exporters 0.222.0 from the matching upstream release. No `sdk-node`, blanket auto-instrumentation, OTel Logs, browser SDK, vendor SDK, or extra service.
+Pino 10.3.1; OTel API 1.9.0; stable core, AsyncLocalStorage context manager, resources, trace SDK, Node trace provider, and metric SDK 2.12.0; OTLP/HTTP JSON trace and metric exporters 0.223.0 from the matching upstream release. No `sdk-node`, blanket auto-instrumentation, OTel Logs, browser SDK, vendor SDK, or extra service.
 
 ### Environment
 

@@ -2,7 +2,7 @@
 
 Status: done and reference-enabled after full combined lifecycle, browser and canonical production/CI acceptance. Clean consumers remain opt-in. See [evaluation](../../docs/evaluations/STRIPE_MODULE_EVALUATION.md) for the accepted implementation revision and fixture limits.
 
-Stripe is independently optional (`defaultInstalled: false`), requires Jobs and Webhooks, and targets stripe-node 23.0.0 / request API `2026-09-30.endive`. Hosted Checkout payment mode supports approved existing one-time Prices and already-bound customers. It does not implement subscriptions, refunds, manual capture, payouts, Connect, card handling or financial policy. Identity/Organizations, Audit Log and Notifications remain optional application wiring.
+Stripe is independently optional (`defaultInstalled: false`), requires Jobs and Webhooks, and targets stripe-node 23.2.0 / request API `2026-11-18.endive`. Hosted Checkout payment mode supports approved existing one-time Prices and already-bound customers. It does not implement subscriptions, refunds, manual capture, payouts, Connect, card handling or financial policy. Identity/Organizations, Audit Log and Notifications remain optional application wiring.
 
 Stripe owns financial state. The application owns approved offers, explicit local bindings, authorization, fulfillment, operation/inbox history and minimal projections. Metadata, redirects and callback signatures never establish local ownership or payment success. A completed Checkout can remain unpaid. This implementation performs no fulfillment.
 
