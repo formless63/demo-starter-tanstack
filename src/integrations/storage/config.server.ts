@@ -1,5 +1,5 @@
 import type { S3ClientConfig } from "@aws-sdk/client-s3";
-import { StorageError } from "./errors.server";
+import { StorageContextError, StorageError } from "./errors.server";
 import { normalizeStoragePrefix } from "./keys.server";
 
 export function presignTtl(value: number): number {
@@ -8,7 +8,8 @@ export function presignTtl(value: number): number {
 	return value;
 }
 export function storageConfig(env: NodeJS.ProcessEnv = process.env) {
-	let field: ConstructorParameters<typeof StorageError>[2] = "STORAGE_BUCKET";
+	let field: ConstructorParameters<typeof StorageContextError>[2] =
+		"STORAGE_BUCKET";
 	try {
 		const bucket = env.STORAGE_BUCKET?.trim();
 		const region =
@@ -57,7 +58,7 @@ export function storageConfig(env: NodeJS.ProcessEnv = process.env) {
 			// Common portable checksum behavior, not provider-specific headers.
 			requestChecksumCalculation: "WHEN_REQUIRED",
 			responseChecksumValidation: "WHEN_REQUIRED",
-			maxAttempts: 3,
+			maxAttempts: 1,
 			requestHandler: { connectionTimeout: 3000, requestTimeout: 15000 },
 		};
 		field = "STORAGE_KEY_PREFIX";
@@ -70,6 +71,6 @@ export function storageConfig(env: NodeJS.ProcessEnv = process.env) {
 			ttl: presignTtl(Number(env.STORAGE_PRESIGN_TTL_SECONDS || 600)),
 		};
 	} catch (cause) {
-		throw new StorageError("configuration", { cause }, field);
+		throw new StorageContextError("configuration", { cause }, field);
 	}
 }

@@ -1,23 +1,11 @@
-export type StorageErrorCode =
-	| "cancelled"
-	| "configuration"
-	| "not_found"
-	| "access_denied"
-	| "unavailable"
-	| "invalid_input"
-	| "provider_error";
-const messages: Record<StorageErrorCode, string> = {
-	cancelled: "Storage operation was cancelled",
-	configuration: "Storage configuration is incomplete or invalid",
-	not_found: "Storage resource was not found",
-	access_denied: "Storage access was denied",
-	unavailable: "Storage is unavailable",
-	invalid_input: "Storage input is invalid",
-	provider_error: "Storage operation failed",
-};
-export class StorageError extends Error {
+import { StorageError, type StorageErrorCode } from "@formless63/s3-storage";
+
+export type { StorageErrorCode };
+export { StorageError };
+
+export class StorageContextError extends StorageError {
 	constructor(
-		public readonly code: StorageErrorCode,
+		code: StorageErrorCode,
 		options?: ErrorOptions,
 		public readonly configurationField?:
 			| "STORAGE_BUCKET"
@@ -28,12 +16,15 @@ export class StorageError extends Error {
 			| "STORAGE_KEY_PREFIX"
 			| "STORAGE_PRESIGN_TTL_SECONDS",
 	) {
-		super(messages[code], options);
-		this.name = "StorageError";
+		super(code);
+		if (options && "cause" in options) {
+			Object.defineProperty(this, "cause", {
+				value: options.cause,
+				configurable: true,
+				writable: true,
+			});
+		}
 		if (configurationField) this.message += `: check ${configurationField}`;
-	}
-	toJSON() {
-		return { code: this.code, message: this.message };
 	}
 }
 export function storageError(error: unknown): StorageError {
@@ -67,7 +58,7 @@ export function storageError(error: unknown): StorageError {
 					: value?.name === "CredentialsProviderError"
 						? "configuration"
 						: "provider_error";
-	return new StorageError(code, { cause: error });
+	return new StorageContextError(code, { cause: error });
 }
 export function invalid(condition: unknown): asserts condition {
 	if (!condition) throw new StorageError("invalid_input");

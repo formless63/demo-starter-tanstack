@@ -14,9 +14,12 @@
         "@formless63/editor-react": "0.3.0",
         "@formless63/editor-renderer": "0.1.3",
         "@formless63/file-delivery": "0.1.0",
+        "@formless63/invoice-ninja-client": "0.1.0",
         "@formless63/json-redact": "0.1.0",
         "@formless63/messy-table": "0.1.0",
         "@formless63/provider-http": "0.2.0",
+        "@formless63/s3-storage": "0.1.0",
+        "@formless63/smtp-email": "0.1.0",
         "@formless63/viewer-core": "0.1.0",
         "@formless63/viewer-markdown": "0.2.0",
         "@opentelemetry/api": "1.9.0",
@@ -508,11 +511,17 @@
 
     "@formless63/file-delivery": ["@formless63/file-delivery@0.1.0", "", {}, "sha512-pjV1d7RKpKH83MPwOkj46bCwX37QMQogRGff6jpisKhIcaeDIuYMESfwAPOYygVC3TmG91ZW1QCWvsZPxJZXdQ=="],
 
+    "@formless63/invoice-ninja-client": ["@formless63/invoice-ninja-client@0.1.0", "", { "dependencies": { "@formless63/provider-http": "^0.2.0", "zod": "^4.6.0" } }, "sha512-xR2Kp27kQUMpn80W0nDdt8P1AnDTK89/ePLTxhl96E8pA7i81VbzNbeie2VMQurKyMXC7/vSx99O0au8dEQRZg=="],
+
     "@formless63/json-redact": ["@formless63/json-redact@0.1.0", "", {}, "sha512-FmK/XrTSJC3a9xVZUoWqB5PHzEov3FfTr7Ek/DYxCBFKyXbTe+iIt9cwMnwP4+n1ULpRLA77/dXwE+8Wmos7/w=="],
 
     "@formless63/messy-table": ["@formless63/messy-table@0.1.0", "", {}, "sha512-i6hgKwgk3fGF0b0v+xTrOJ6D9r68s99yuFBex8ZZ738RBMHNQprWfKjkn8g0QOdEREVoeMef7HRvRCnNZjd4Qg=="],
 
     "@formless63/provider-http": ["@formless63/provider-http@0.2.0", "", {}, "sha512-hlGyQnHXOM3XwpIo1jr0d38CaKensOjTSlJnkBKIpI2sA/+rA3d06d8xaffjcF0J4EDAzmi/L8t/1vKVG7gS/A=="],
+
+    "@formless63/s3-storage": ["@formless63/s3-storage@0.1.0", "", { "dependencies": { "@aws-sdk/client-s3": "3.1186.0", "@aws-sdk/s3-request-presigner": "3.1186.0" } }, "sha512-vNSG1NS+YR7WlStTXiJ/Da7Fb11kN6ID/ca/hnFrp0g/oc/eFAoiSmjQsiWJVtvQcqeaAEjjmFu4nRtEMVs2Mw=="],
+
+    "@formless63/smtp-email": ["@formless63/smtp-email@0.1.0", "", { "dependencies": { "nodemailer": "10.6.4" } }, "sha512-/LkQNtF3QEpy5hVb0hEK1XlltmeuktfWb/laN22REysykdhp1P7/xfSoBO56CZZ4x7hZTGzl/3pJ8+akiMYqOg=="],
 
     "@formless63/viewer-core": ["@formless63/viewer-core@0.1.0", "", { "peerDependencies": { "react": "^19.0.0" } }, "sha512-c/7ETW7QBimhfCCecj6SOaVCV/JuAix2xMbM0ddBvynT5S/RA3EFpS4efcqAHWDcAzvziu4yhvJak0dBXlXymg=="],
 

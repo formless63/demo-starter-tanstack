@@ -491,7 +491,7 @@
           "description": "Required only when actively used; tested RustFS 1.0.7 preferred, Garage 2.6.0 supported with optional third-party Noooste Garage UI 0.14.0."
         }
       ],
-      "summary": "Private server S3 primitives, streaming, bounded signed PUT/GET, multipart, and post-upload verification; no persistence or auth dependency.",
+      "summary": "Private server S3 primitives, streaming, bounded signed PUT/GET, multipart, and post-upload verification; no persistence or auth dependency Uses netlibs S3 storage.",
       "scripts": [
         "storage:check",
         "storage:smoke",
@@ -610,7 +610,7 @@
           "description": "Recommended local-development SMTP capture service."
         }
       ],
-      "summary": "SMTP-first transactional email and Better Auth magic-link delivery.",
+      "summary": "SMTP-first transactional email and Better Auth magic-link delivery Uses netlibs SMTP.",
       "scripts": [
         "email:check",
         "email:smoke",
@@ -1347,7 +1347,7 @@
           "description": "Invoice Ninja instance and API credentials."
         }
       ],
-      "summary": "Durable Invoice Ninja synchronization and webhook integration Uses @formless63/provider-http for endpoint checks.",
+      "summary": "Durable Invoice Ninja synchronization and webhook integration Uses @formless63/provider-http for endpoint checks Uses the netlibs read-only client for reconciliation.",
       "documentationPath": "capabilities/invoice-ninja/CAPABILITY.md",
       "evaluationDocument": "docs/evaluations/INVOICE_NINJA_MODULE_EVALUATION.md",
       "tanstackAddOn": {

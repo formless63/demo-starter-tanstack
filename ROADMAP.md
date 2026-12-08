@@ -1,6 +1,6 @@
 # Starter roadmap
 
-The reference app uses netlibs for rich editing, Markdown file previews, spreadsheet-style imports, attachment headers and redaction.
+The reference app uses netlibs for rich editing, Markdown file previews, spreadsheet-style imports, attachment headers, redaction, storage, SMTP and Invoice Ninja reads.
 
 File UI, Observability, Invoice Ninja, Medusa and Stripe share published netlibs primitives for attachment headers, secret-key matching and provider endpoint checks.
 
