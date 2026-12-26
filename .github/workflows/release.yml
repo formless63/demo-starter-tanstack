@@ -1,0 +1,64 @@
+name: Calendar releases
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: template-releases
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'formless63/demo-starter-tanstack' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RELEASE_BRANCH: release/calendar
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: node .github/calendar.test.cjs
+      - name: Publish the merged version
+        run: |
+          version=$(cat TEMPLATE_VERSION)
+          [[ "$version" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}(-[0-9]+)?$ ]]
+          target=$(git log -1 --first-parent --format=%H -- TEMPLATE_VERSION)
+          if git rev-parse --verify -q "refs/tags/v$version" >/dev/null; then
+            test "$(git rev-list -1 "refs/tags/v$version")" = "$target"
+          fi
+          if ! gh release view "v$version" >/dev/null 2>&1; then
+            awk '/^## / && ++count == 2 {exit} count' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+            gh release create "v$version" --target "$target" --title "v$version" --notes-file "$RUNNER_TEMP/notes.md" --latest
+          fi
+          git fetch origin "refs/tags/v$version:refs/tags/v$version"
+          if [[ "$target" == "$(git rev-parse HEAD)" ]]; then exit 0; fi
+          echo "PREPARE=true" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v7.2.0
+        if: env.PREPARE == 'true'
+        with:
+          node-version: 26
+      - name: Prepare the next release pull request
+        if: env.PREPARE == 'true'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tools" --ignore-scripts --no-audit --no-fund release-please@17.13.1
+          NODE_PATH="$RUNNER_TEMP/tools/node_modules" node .github/calendar.cjs "$(cat TEMPLATE_VERSION)"
+          version=$(cat TEMPLATE_VERSION)
+          title="chore: release v$version"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add CHANGELOG.md TEMPLATE_VERSION
+          git commit -m "$title"
+          git push --force-with-lease origin "HEAD:refs/heads/$RELEASE_BRANCH"
+          number=$(gh pr list --base main --head "$RELEASE_BRANCH" --json number --jq '.[0].number')
+          if [[ -n "$number" ]]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$number" -f title="$title" >/dev/null
+          else
+            gh pr create --base main --head "$RELEASE_BRANCH" --title "$title" --body 'Review CHANGELOG.md and merge to publish this template version on GitHub.'
+          fi
