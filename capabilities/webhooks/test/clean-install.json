@@ -33,7 +33,7 @@
       "starter.echo"
     ],
     "package.json": [
-      "\"pg-boss\": \"12.41.0\""
+      "\"pg-boss\": \"12.43.0\""
     ]
   },
   "verificationCommands": [

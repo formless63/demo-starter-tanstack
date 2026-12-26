@@ -12,7 +12,7 @@ const name=`authorization-contract-${randomUUID()}`;
 const docker=(...args:string[])=>execFileSync('docker',args,{encoding:'utf8',stdio:['ignore','pipe','pipe']});
 let pool:Pool|undefined;
 try{
- docker('run','-d','--name',name,'-e','POSTGRES_USER=fixture','-e','POSTGRES_PASSWORD=fixture','-e','POSTGRES_DB=fixture','-p','127.0.0.1::5432','public.ecr.aws/docker/library/postgres:18.1-alpine@sha256:aa6eb304ddb6dd26df23d05db4e5cb05af8951cda3e0dc57731b771e0ef4ab29');
+ docker('run','-d','--name',name,'-e','POSTGRES_USER=fixture','-e','POSTGRES_PASSWORD=fixture','-e','POSTGRES_DB=fixture','-p','127.0.0.1::5432','public.ecr.aws/docker/library/postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5');
  const port=docker('port',name,'5432/tcp').trim().split(':').at(-1);
  pool=new Pool({connectionString:`postgresql://fixture:fixture@127.0.0.1:${port}/fixture`,connectionTimeoutMillis:1000,idleTimeoutMillis:1000});
  for(let i=0;;i++){try{await pool.query('SELECT 1');break;}catch{if(i>=30)throw new Error('Fixture readiness failed');await new Promise(r=>setTimeout(r,200));}}

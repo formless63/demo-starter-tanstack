@@ -80,7 +80,7 @@ For a downstream lean application, follow `docs/STARTING-A-PROJECT.md`. Its Jobs
 - `bun run db:persistence:test`: own Compose project/volume, container recreation and retained marker; destroys only its fixture volume.
 - `NODE_ENV=production NITRO_PRESET=node-server bun run build`: production artifact when the shell otherwise has NODE_ENV=test. `E2E_BASE_URL=http://127.0.0.1:<port> bun run test:e2e` targets an already running production artifact rather than starting Vite.
 
-Hosted root verification and every catalog-derived lifecycle matrix job explicitly install Node 26.13.1, assert Node major 26, and log Node/Bun versions before runtime fixtures. Bun remains independently pinned through package.json.
+Hosted root verification and every catalog-derived lifecycle matrix job explicitly install Node 26.15.1, assert Node major 26, and log Node/Bun versions before runtime fixtures. Bun remains independently pinned through package.json.
 
 - `bun run ai:unit`: backendless configuration/input/output checks.
 - `bun run ai:compat`: actual SDK/local HTTP completion, incremental streaming, structured validation, errors, cancellation/timeouts/limits; no external provider.

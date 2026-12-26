@@ -16,9 +16,7 @@ import type { DraftInput } from "./validation";
 const time = (name: string) =>
 	timestamp(name, { withTimezone: true, precision: 3, mode: "date" });
 export type OperationKind =
-	| "create_draft"
-	| "reconcile_client"
-	| "reconcile_invoice";
+	"create_draft" | "reconcile_client" | "reconcile_invoice";
 export type OperationStatus =
 	| "queued"
 	| "dispatching"

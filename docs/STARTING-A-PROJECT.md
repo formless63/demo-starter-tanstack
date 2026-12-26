@@ -157,7 +157,7 @@ If abandoning authoring too, prune `capabilities/object-storage/`, `docs/evaluat
 ### Remove Email
 
 1. Set `MAGIC_LINK_ENABLED=false` before removal. In `src/lib/auth.ts`, remove Email imports and the magic-link plugin block (plus its plugin-union/import entry), or deliberately replace delivery with another reviewed sender. Keep GitHub/OIDC/API-key/TanStack cookies. Never restore console-link logging. If removing the flow, restrict its server env schema to literal `false` so the existing client stays disabled.
-2. Delete `src/integrations/email/`, `src/lib/email.server.ts`, `src/lib/email.test.ts` and `scripts/email-*.ts`. Remove `email:*` scripts, `nodemailer` and dev `@types/nodemailer` when unused elsewhere.
+2. Delete `src/integrations/email/`, `src/lib/email.server.ts`, `src/lib/email.test.ts` and `scripts/email-*.ts`. Remove `email:*` scripts, `nodemailer` when unused elsewhere.
 3. Remove SMTP/EMAIL settings from local/deployment environment and examples, plus their pass-through lines in Compose. Stop the optional local Mailpit stack before deleting `compose.email.yaml`; captured development mail is temporary. No provider account, remote credential, domain/DNS or database schema is removed.
 4. Remove the two Email operational bundle commands from Dockerfile and the main CI SMTP/Chaos/auth/production smoke step. Keep all existing production health/Jobs/API/Storage verification and the catalog-driven fixture if retaining authoring source.
 5. Remove `email` from `referenceApplication.enabledCapabilities`; keep `defaultInstalled: false`. Update README/docs and lockfile, run governance/types/tests/build/E2E and the no-SMTP production health path.

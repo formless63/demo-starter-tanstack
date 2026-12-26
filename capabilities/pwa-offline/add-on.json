@@ -17,7 +17,7 @@
     "devDependencies": {
       "vite-plugin-pwa": "2.0.0",
       "workbox-build": "7.4.1",
-      "@playwright/test": "1.65.2"
+      "@playwright/test": "1.66.1"
     },
     "scripts": {
       "pwa:unit": "bun scripts/pwa-unit.ts",

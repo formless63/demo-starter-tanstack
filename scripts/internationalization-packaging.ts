@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import ts from 'typescript';
+import { isImportDeclaration, isStringLiteral } from 'typescript/ast';
+import { API } from 'typescript/async';
 import { mkdtemp,readFile,rm,stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -14,6 +15,7 @@ const target=join(directory,'consumer');
 const server=createServer((_request,response)=>response.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify(manifest)));
 await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
 const url=`http://127.0.0.1:${(server.address() as AddressInfo).port}/internationalization.json`;
+const typescript=new API();
 try {
  // Exercise the official blank-consumer filter; a manifest-only parity assertion missed example.tsx.
  const child=spawn(process.execPath,[join(root,'node_modules/@tanstack/cli/dist/bin.js'),'create','internationalization-packaging','--target-dir',target,'--framework','React','--blank','--no-install','--no-git','--no-intent','--toolchain','biome','--package-manager','bun','--add-ons',url,'--yes'],{cwd:directory,stdio:'inherit',env:{...process.env,XDG_CONFIG_HOME:join(directory,'config'),TANSTACK_CLI_TELEMETRY_DISABLED:'1'}});
@@ -22,8 +24,10 @@ try {
  for(const [path,content] of Object.entries(manifest.files)) {
   assert.ok((await stat(join(target,path))).isFile(),`Blank consumer retains declared asset ${path}`);
   if(!/\.[cm]?[jt]sx?$/.test(path))continue;
-  for(const statement of ts.createSourceFile(path,content,ts.ScriptTarget.Latest,true).statements) {
-   if(!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier) || !statement.moduleSpecifier.text.startsWith('.'))continue;
+  // TypeScript 7 exposes parsing through its native API process; the lease keeps the remote AST alive for this loop only.
+  await using parsed=await typescript.createSourceFile(resolve(target,path),content);
+  for(const statement of parsed.sourceFile.statements) {
+   if(!isImportDeclaration(statement) || !isStringLiteral(statement.moduleSpecifier) || !statement.moduleSpecifier.text.startsWith('.'))continue;
    const specifier=statement.moduleSpecifier.text;
    const base=resolve(target,dirname(path),specifier);
    const candidates=[base,...['.ts','.tsx','.js','.mjs'].map(extension=>base+extension)];
@@ -32,4 +36,4 @@ try {
   }
  }
  console.info('Official blank no-install scaffold retains every declared i18n asset and relative import');
-}finally{server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));await rm(directory,{recursive:true,force:true});}
+}finally{await typescript.close();server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));await rm(directory,{recursive:true,force:true});}

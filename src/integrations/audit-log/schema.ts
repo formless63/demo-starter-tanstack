@@ -8,12 +8,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 export type AuditJson =
-	| null
-	| boolean
-	| number
-	| string
-	| AuditJson[]
-	| { [key: string]: AuditJson };
+	null | boolean | number | string | AuditJson[] | { [key: string]: AuditJson };
 
 // Kept as schema source during application removal to preserve migration history.
 export const auditEvents = pgTable(

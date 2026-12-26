@@ -10,13 +10,13 @@ Status: done; optional (`defaultInstalled: false`). Enabled in the reference app
 
 **Integrates with:** Jobs and Observability, optionally. Future application workflows can compose background cleanup, processing, or replication; none are implemented here.
 
-**External:** S3-compatible storage when actively used. Tested targets: RustFS 1.0.7 (preferred self-hosted) and Garage 2.6.0. AWS portability is SDK/protocol/configuration based, not live-AWS verification. No universal S3 compatibility claim.
+**External:** S3-compatible storage when actively used. Tested targets: RustFS 1.1.0 (preferred self-hosted) and Garage 2.6.0. AWS portability is SDK/protocol/configuration based, not live-AWS verification. No universal S3 compatibility claim.
 
 ## Adds
 
 ### Dependencies
 
-`@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner`, both pinned 3.1186.0. No lib-storage is necessary for the explicit multipart primitives. No MinIO, database, auth, Jobs, or telemetry SDK dependency.
+`@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner`, both pinned 3.1197.0. No lib-storage is necessary for the explicit multipart primitives. No MinIO, database, auth, Jobs, or telemetry SDK dependency.
 
 ### Environment
 
@@ -24,7 +24,7 @@ Configuration is lazy; importing/building unrelated routes needs no storage conf
 
 ### Shared cross-framework defaults
 
-The TanStack and Nuxt starters share observable configuration/behavior, not identical source code: `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` 3.1186.0; preferred RustFS 1.0.7; alternate tested Garage 2.6.0; optional third-party Noooste Garage UI v0.14.0. Objects are private by default. Presigning uses GET + PUT, defaults to 600 seconds and accepts only 30–3600 seconds. A custom endpoint defaults to `forcePathStyle: true`; no custom endpoint retains normal AWS addressing. Credentials are either a complete explicit pair or the normal AWS SDK credential chain.
+The TanStack and Nuxt starters share observable configuration/behavior, not identical source code: `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` 3.1197.0; preferred RustFS 1.1.0; alternate tested Garage 2.6.0; optional third-party Noooste Garage UI v0.15.1. Objects are private by default. Presigning uses GET + PUT, defaults to 600 seconds and accepts only 30–3600 seconds. A custom endpoint defaults to `forcePathStyle: true`; no custom endpoint retains normal AWS addressing. Credentials are either a complete explicit pair or the normal AWS SDK credential chain.
 
 Region resolution is strictly `STORAGE_REGION` → `AWS_REGION` → `AWS_DEFAULT_REGION` → configuration error. There is no implicit `us-east-1` fallback: region is explicit deployment configuration, and AWS deployments must not silently target a guessed region. Local helpers explicitly select `garage` for Garage and `us-east-1` for the RustFS development fixture; these helper values are not application defaults.
 
@@ -57,7 +57,7 @@ Inside the existing server process. `checkStorage()` performs non-mutating HEAD 
 
 `compose.storage.yaml` is separate from default Compose. `rustfs`, `garage`, and optional `garage-ui` profiles use pinned images and named storage volumes. RustFS runs as upstream's UID 10001. Garage uses official single-node/default-bucket bootstrap flags to configure layout/key/bucket deterministically; provider administration never enters the common API. These single-node examples have no redundancy and are development-only. Known non-default development credentials/admin/RPC tokens must never be reused in production.
 
-The shared optional Garage UI recommendation across the TanStack and Nuxt starters is third-party [Noooste/garage-ui](https://github.com/Noooste/garage-ui), `noooste/garage-ui:v0.14.0`, not official Garage software. It is operator/development convenience only, not needed for S3 operation. It holds the privileged full Garage admin token server/operator-side and enables token login; local login uses the documented development admin token from `infrastructure/storage/garage.toml`. UI/admin/S3 ports bind loopback by default. Never reuse known development credentials outside local development or expose the admin token to application/browser configuration.
+The shared optional Garage UI recommendation across the TanStack and Nuxt starters is third-party [Noooste/garage-ui](https://github.com/Noooste/garage-ui), `noooste/garage-ui:v0.15.1`, not official Garage software. It is operator/development convenience only, not needed for S3 operation. It holds the privileged full Garage admin token server/operator-side and enables token login; local login uses the documented development admin token from `infrastructure/storage/garage.toml`. UI/admin/S3 ports bind loopback by default. Never reuse known development credentials outside local development or expose the admin token to application/browser configuration.
 
 ## Application API
 

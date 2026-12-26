@@ -87,9 +87,7 @@ export const stripeProjections = pgTable("stripe_projection", {
 	syncedAt: time("synced_at").notNull(),
 });
 export type OperationKind =
-	| "create_checkout"
-	| "reconcile_checkout"
-	| "reconcile_payment";
+	"create_checkout" | "reconcile_checkout" | "reconcile_payment";
 export type OperationStatus =
 	| "queued"
 	| "dispatching"

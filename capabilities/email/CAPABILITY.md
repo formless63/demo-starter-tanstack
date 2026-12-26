@@ -10,7 +10,7 @@ Status: done. Optional foundational server capability (`defaultInstalled: false`
 
 **Integrates with:** Jobs and Observability optionally; authentication through application-owned Better Auth wiring. **External:** SMTP only when used; optional local Mailpit. No migrations or persistent application data. No conflict is declared; review colliding owned asset paths before installation.
 
-Nodemailer **10.6.4** is the pinned provider-neutral SMTP transport; `@types/nodemailer` **8.0.2** is development-only. No provider SDK, sendmail, HTTP mail API, queue, inbound mail, marketing, tracking, bounce processing or attachments.
+Nodemailer **11.1.0** is the pinned provider-neutral SMTP transport; it ships its own TypeScript declarations, so no `@types/nodemailer` is installed. No provider SDK, sendmail, HTTP mail API, queue, inbound mail, marketing, tracking, bounce processing or attachments.
 
 ## Configuration
 
@@ -52,7 +52,7 @@ Safe error codes: configuration, connection, timeout, tls, authentication, tempo
 
 Install `capabilities/email/add-on.json` with the official TanStack CLI, or use the catalog-driven clean fixture. No other official add-on is installed. Configure ignored local/deployment environment only when sending.
 
-`bun run email:dev:mailpit` explicitly starts optional `compose.email.yaml`: Mailpit **v1.34.1**, SMTP `127.0.0.1:1025`, UI `127.0.0.1:8025`. No relay/forwarding or persistent volume; default temporary storage, cap 100, Host allowlist localhost/127.0.0.1/mailpit. Default Chaos is off. `email:dev:down` stops it and captured mail is disposable.
+`bun run email:dev:mailpit` explicitly starts optional `compose.email.yaml`: Mailpit **v1.35.1**, SMTP `127.0.0.1:1025`, UI `127.0.0.1:8025`. No relay/forwarding or persistent volume; default temporary storage, cap 100, Host allowlist localhost/127.0.0.1/mailpit. Default Chaos is off. `email:dev:down` stops it and captured mail is disposable.
 
 ```dotenv
 SMTP_HOST=127.0.0.1

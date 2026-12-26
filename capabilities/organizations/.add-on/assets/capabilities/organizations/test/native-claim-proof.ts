@@ -102,7 +102,7 @@ try {
 		"POSTGRES_DB=fixture",
 		"-p",
 		"127.0.0.1::5432",
-		"public.ecr.aws/docker/library/postgres:18.1-alpine@sha256:aa6eb304ddb6dd26df23d05db4e5cb05af8951cda3e0dc57731b771e0ef4ab29",
+		"public.ecr.aws/docker/library/postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
 	);
 	const port = docker("port", container, "5432/tcp").trim().split(":").at(-1);
 	pool = new Pool({

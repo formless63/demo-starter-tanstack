@@ -18,7 +18,7 @@ let pool:Pool|undefined;
 let closeBun:(()=>Promise<void>)|undefined;
 const secret="disposable-organization-test-secret-at-least-thirty-two-characters";
 try{
- docker("run","-d","--name",fixtureName,"-e","POSTGRES_USER=fixture","-e","POSTGRES_PASSWORD=fixture","-e","POSTGRES_DB=fixture","-p","127.0.0.1::5432","public.ecr.aws/docker/library/postgres:18.1-alpine@sha256:aa6eb304ddb6dd26df23d05db4e5cb05af8951cda3e0dc57731b771e0ef4ab29");
+ docker("run","-d","--name",fixtureName,"-e","POSTGRES_USER=fixture","-e","POSTGRES_PASSWORD=fixture","-e","POSTGRES_DB=fixture","-p","127.0.0.1::5432","public.ecr.aws/docker/library/postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5");
  const port=docker("port",fixtureName,"5432/tcp").trim().split(":").at(-1);
  const fixtureURL=`postgresql://fixture:fixture@127.0.0.1:${port}/fixture`;
  pool=new Pool({connectionString:`postgresql://fixture:fixture@127.0.0.1:${port}/fixture`,options:"-c statement_timeout=5000 -c lock_timeout=2000",connectionTimeoutMillis:1000});

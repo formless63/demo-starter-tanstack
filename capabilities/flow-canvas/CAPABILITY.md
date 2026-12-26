@@ -4,7 +4,7 @@ Status: completed and reference-enabled; defaultInstalled false. No hard capabil
 
 ## Frozen contract (2026-10-02)
 
-Pinned native @xyflow/react 12.12.0 provides a client-only visual enhancement over a deterministic semantic SSR graph and persistent keyboard form controls. The application owns graph value and persistence. The module emits proposals, never claims a save, never executes graph nodes and does not provide layout, collaboration, autosave, network, localStorage or database storage.
+Pinned native @xyflow/react 13.1.0 provides a client-only visual enhancement over a deterministic semantic SSR graph and persistent keyboard form controls. The application owns graph value and persistence. The module emits proposals, never claims a save, never executes graph nodes and does not provide layout, collaboration, autosave, network, localStorage or database storage.
 
 GraphDocument JSON v1 has schemaVersion 1, nodes (id, kind default, position x/y, plain-text label), edges (id, source, target, sourceHandle out, targetHandle in, optional plain-text label), and optional viewport x/y/zoom. Input is bounded to 1 MiB UTF-8, 500 nodes, 1000 edges, 128-character IDs, 1000-character labels, coordinates ±1e6 and zoom 0.1–4. All shapes are closed: reject duplicate node/edge IDs, dangling references, duplicate directed endpoint pairs, self connections, unsupported handles/kinds, prototype keys, unknown executable/style/URL fields atomically. Cycles are allowed. A pure caller connection predicate may restrict proposals. Node deletion removes incident edges atomically.
 

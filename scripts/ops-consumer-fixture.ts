@@ -5,7 +5,7 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import pg from 'pg';
 import {readFileSync} from 'node:fs';
 if(!process.cwd().includes('ops-addon-clean-install'))throw new Error('Disposable consumer required');
-if(JSON.parse(readFileSync('node_modules/better-auth/package.json','utf8')).version !== '1.7.30')throw new Error('Baseline Better Auth version mismatch');
+if(JSON.parse(readFileSync('node_modules/better-auth/package.json','utf8')).version !== '1.7.32')throw new Error('Baseline Better Auth version mismatch');
 // Better Auth can install the OpenTelemetry API as a peer. Ops must not install a provider SDK.
 const consumerDependencies = JSON.parse(readFileSync('package.json', 'utf8')).dependencies;
 if (consumerDependencies['@opentelemetry/api']) throw new Error('Ops added an OpenTelemetry dependency');

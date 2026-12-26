@@ -15,12 +15,10 @@
   "license": "MIT",
   "packageAdditions": {
     "dependencies": {
-      "nodemailer": "10.6.4",
+      "nodemailer": "11.1.0",
       "@formless63/smtp-email": "0.1.0"
     },
-    "devDependencies": {
-      "@types/nodemailer": "8.0.2"
-    },
+    "devDependencies": {},
     "scripts": {
       "email:check": "bun scripts/email-check.ts",
       "email:smoke": "bun scripts/email-smoke.ts",

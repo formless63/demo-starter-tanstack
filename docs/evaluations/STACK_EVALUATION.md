@@ -44,3 +44,17 @@ The fourth add-on uses AWS S3 client/presigner 3.1143.0 without database/auth/Jo
 ### PostgreSQL background jobs
 
 pg-boss 12.35.0 provides durable jobs without adding another datastore or general-purpose server. The starter adds an explicit migration/doctor boundary, a typed Zod-backed registry, a standalone gracefully stopping worker, configurable concurrency/schema/connection settings, and the official Drizzle transaction adapter. Commit and deliberate rollback integration tests prove atomic application-write/enqueue behavior. The same production image supplies migration, diagnostic, smoke, and worker entrypoints. A current-format TanStack custom add-on was compiled and installed through the official CLI into a disposable Drizzle project; the generated project production build passed. The current official blank scaffold's Drizzle config type and Biome-version/style mismatches prevented its own global type/lint commands, independent of the installed jobs files.
+
+### December 2026 dependency refresh
+
+Every direct dependency, the Bun/Node toolchain and all pinned fixture images moved to the latest stable release. Friction worth keeping:
+
+- **Nitro 3.0.26122300** is the first non-prerelease Nitro 3 build (`latest` dist-tag, no `-beta`/`-rc` suffix); the earlier pinned beta caveat no longer applies. No configuration change was needed.
+- **TypeScript 7.1.2** is the native compiler. `tsc` behaves the same, but the `typescript` entry no longer exports the classic compiler API. The three scripts that parsed or rewrote source (`pwa-packaging`, `internationalization-packaging`, `ops-reference-removal-fixture`) now use `typescript/async` plus `typescript/ast`; the synchronous API depends on Node stream internals and does not start under Bun.
+- **OpenTelemetry JS 3.2.0 / 0.303.0** deprecates `@opentelemetry/sdk-trace-node`. Observability uses `TracerProvider` from `@opentelemetry/sdk-trace` and registers the context manager, propagator and tracer provider globals explicitly.
+- **@xyflow/react 13.1.0** passes `onNodesChange` an iterable `NodeChangeset` instead of an array; the Flow / Canvas client spreads it once and the mocked-vendor fixture constructs the real class.
+- **Nodemailer 11.1.0** ships its own declarations, so `@types/nodemailer` was removed.
+- **stripe-node 23.4.0** pins API version `2026-12-16.endive`; the contract constant follows it.
+- **Biome 2.6.12** reformatted four schema/ops files.
+- **Held back:** Mermaid stays on 12.4.1 because `@formless63/editor-react` 0.3.1 peers on `mermaid ^12`; move to 13 when the editor package widens its peer range.
+- **Bun 1.5.0** makes `bun build` default to production and inline `process.env.NODE_ENV` as a literal (1.4 inlined `"development"` when unset). Server bundles must read it at runtime, so every `--target=node` build passes `--define process.env.NODE_ENV=process.env.NODE_ENV`.

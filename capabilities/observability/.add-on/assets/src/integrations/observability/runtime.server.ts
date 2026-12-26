@@ -22,8 +22,8 @@ import {
 	AlwaysOffSampler,
 	BatchSpanProcessor,
 	type SpanProcessor,
+	TracerProvider,
 } from "@opentelemetry/sdk-trace";
-import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node";
 import pino, { type DestinationStream } from "pino";
 import { safeError, safeText, sanitize } from "./safety.server";
 
@@ -175,15 +175,15 @@ function createRuntime(options: InitOptions) {
 					]
 				: []));
 	const manager = new AsyncLocalStorageContextManager().enable();
-	const tracerProvider = new NodeTracerProvider({
+	const tracerProvider = new TracerProvider({
 		resource,
 		spanProcessors: processors,
 		...(disabled ? { sampler: new AlwaysOffSampler() } : {}),
 	});
-	tracerProvider.register({
-		contextManager: manager,
-		propagator: new W3CTraceContextPropagator(),
-	});
+	// OpenTelemetry JS 3 removed sdk-trace-node's register(); wire the globals explicitly.
+	context.setGlobalContextManager(manager);
+	propagation.setGlobalPropagator(new W3CTraceContextPropagator());
+	trace.setGlobalTracerProvider(tracerProvider);
 	const meterProvider = new MeterProvider({ resource, readers });
 	const logger = createStructuredLogger(options.destination, environment);
 	let shutdown: Promise<void> | undefined;

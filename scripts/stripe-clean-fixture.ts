@@ -12,10 +12,10 @@ function run(command:string,args:string[]){const result=spawnSync(command,args,{
 try {
  await admin.query(`CREATE DATABASE "${name}"`);await migrate(drizzle(pool),{migrationsFolder:"drizzle"});await migrate(drizzle(pool),{migrationsFolder:"drizzle"});
  run("bun",["run","jobs:migrate"]);run("bun",["run","jobs:doctor"]);run("bun",["scripts/stripe-unit.ts"]);run("bun",["scripts/stripe-durable-fixture.ts"]);
- run("bun",["build","scripts/stripe-unit.ts","--target=node","--outfile=stripe-unit.mjs"]);run("node",["--unhandled-rejections=strict","stripe-unit.mjs"]);
- run("bun",["build","scripts/stripe-durable-fixture.ts","--target=node","--outfile=stripe-durable.mjs"]);run("node",["--unhandled-rejections=strict","stripe-durable.mjs"]);run("bun",["x","tsc","--noEmit"]);run("bun",["run","build"]);
+ run("bun",["build","scripts/stripe-unit.ts","--target=node","--define","process.env.NODE_ENV=process.env.NODE_ENV","--outfile=stripe-unit.mjs"]);run("node",["--unhandled-rejections=strict","stripe-unit.mjs"]);
+ run("bun",["build","scripts/stripe-durable-fixture.ts","--target=node","--define","process.env.NODE_ENV=process.env.NODE_ENV","--outfile=stripe-durable.mjs"]);run("node",["--unhandled-rejections=strict","stripe-durable.mjs"]);run("bun",["x","tsc","--noEmit"]);run("bun",["run","build"]);
 
- run("bun",["build","scripts/jobs-worker.ts","--target=node","--outfile=stripe-jobs-worker.mjs"]);run("bun",["build","scripts/stripe-worker-fixture.ts","--target=node","--outfile=stripe-worker-fixture.mjs"]);
+ run("bun",["build","scripts/jobs-worker.ts","--target=node","--define","process.env.NODE_ENV=process.env.NODE_ENV","--outfile=stripe-jobs-worker.mjs"]);run("bun",["build","scripts/stripe-worker-fixture.ts","--target=node","--define","process.env.NODE_ENV=process.env.NODE_ENV","--outfile=stripe-worker-fixture.mjs"]);
  const native=spawnSync("node",["--unhandled-rejections=strict","stripe-worker-fixture.mjs"],{stdio:"inherit",env:{...process.env,STRIPE_FIXTURE_DATABASE_URL:url.toString(),STRIPE_WORKER_SCRIPT:"stripe-jobs-worker.mjs",STRIPE_FIXTURE_POLICY:"denied"}});assert.equal(native.status,0,"Independent native worker must deny absent application authorization");
  const retained=randomUUID();await pool.query("insert into stripe_binding(id,scope_kind,scope_id,local_resource_id,connection_id,resource_kind,remote_id,created_at) values ($1,'user','fixture','retained','default','customer','cus_retained',now())",[retained]);
 

@@ -1,7 +1,7 @@
 name: tanstack-storage
 services:
   rustfs:
-    image: rustfs/rustfs:1.0.7
+    image: rustfs/rustfs:1.1.0
     profiles: [rustfs]
     environment:
       RUSTFS_ACCESS_KEY: ${STORAGE_DEV_ACCESS_KEY:-starter-storage-dev}
@@ -28,7 +28,7 @@ services:
     volumes: [garage-data:/var/lib/garage/data, garage-meta:/var/lib/garage/meta]
     restart: unless-stopped
   garage-ui:
-    image: noooste/garage-ui:v0.14.0
+    image: noooste/garage-ui:v0.15.1
     profiles: [garage-ui]
     environment:
       GARAGE_UI_SERVER_HOST: 0.0.0.0

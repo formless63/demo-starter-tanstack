@@ -12,7 +12,7 @@ for(const entry of baseline.entries){const bytes=await readFile(`drizzle/${entry
 const adminUrl=process.env.STRIPE_FIXTURE_DATABASE_URL??process.env.DATABASE_URL;assert.ok(adminUrl);const admin=new pg.Pool({connectionString:adminUrl});
 try {
  for(const count of [6,8]) {
-  const name=`stripe_upgrade_${randomUUID().replaceAll("-","")}`;const url:URL=new URL(adminUrl);url.pathname=`/${name}`;const pool:pg.Pool=new pg.Pool({connectionString:url.toString()});const folder=await mkdtemp(join(tmpdir(),"stripe-migrations-"));
+  const name=`stripe_upgrade_${randomUUID().replaceAll("-","")}`;const url:URL=new URL(adminUrl);url.pathname=`/${name}`;const pool:pg.Pool=new pg.Pool({connectionString:url.toString()});pool.on('error',()=>{});const folder=await mkdtemp(join(tmpdir(),"stripe-migrations-"));
   try {
    await mkdir(join(folder,"meta"));for(const entry of baseline.entries.slice(0,count))await writeFile(join(folder,`${entry.tag}.sql`),await readFile(`drizzle/${entry.tag}.sql`));await writeFile(join(folder,"meta/_journal.json"),JSON.stringify({...journal,entries:baseline.entries.slice(0,count)}));
    await admin.query(`CREATE DATABASE "${name}"`);const db=drizzle(pool);await migrate(db,{migrationsFolder:folder});

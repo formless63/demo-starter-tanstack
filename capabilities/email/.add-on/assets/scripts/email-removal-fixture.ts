@@ -8,7 +8,7 @@ const cta = JSON.parse(await readFile(".cta.json", "utf8"));
 assert.equal(cta.projectName, "email-addon-clean-install");
 assert.ok(resolve(process.cwd()).includes("email-addon-"));
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
-delete pkg.dependencies.nodemailer; delete pkg.devDependencies["@types/nodemailer"];
+delete pkg.dependencies.nodemailer;
 for (const script of Object.keys(pkg.scripts)) if (script.startsWith("email:")) delete pkg.scripts[script];
 await writeFile("package.json", `${JSON.stringify(pkg, null, 2)}\n`);
 await rm("src/integrations/email", { recursive: true });
