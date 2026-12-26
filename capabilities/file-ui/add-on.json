@@ -26,10 +26,10 @@
       "file-ui:protocol": "bun scripts/file-ui-protocol.ts",
       "file-ui:compat": "bun scripts/file-ui-compat.ts",
       "file-ui:browser": "bun scripts/file-ui-browser.tsx",
-      "file-ui:protocol:node": "bun build scripts/file-ui-protocol.ts --target=node --outfile=/tmp/file-ui-protocol-node.mjs && node /tmp/file-ui-protocol-node.mjs"
+      "file-ui:protocol:node": "bun build scripts/file-ui-protocol.ts --target=node --define process.env.NODE_ENV=process.env.NODE_ENV --outfile=/tmp/file-ui-protocol-node.mjs && node /tmp/file-ui-protocol-node.mjs"
     },
     "devDependencies": {
-      "@playwright/test": "^1.65.2",
+      "@playwright/test": "^1.66.1",
       "vitest": "^5.1.2"
     }
   },

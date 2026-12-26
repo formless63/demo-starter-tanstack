@@ -15,11 +15,11 @@
   "license": "MIT",
   "packageAdditions": {
     "dependencies": {
-      "i18next": "27.2.11",
-      "react-i18next": "18.0.3"
+      "i18next": "27.2.16",
+      "react-i18next": "18.0.4"
     },
     "devDependencies": {
-      "@playwright/test": "1.65.2"
+      "@playwright/test": "1.66.1"
     },
     "scripts": {
       "internationalization:unit": "bun scripts/internationalization-unit.tsx",

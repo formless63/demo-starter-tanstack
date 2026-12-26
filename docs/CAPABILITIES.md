@@ -242,7 +242,7 @@ Both independently reviewed source heads passed full hosted CI: Rich Text `47545
 
 ## Flow / Canvas (completed)
 
-The independent `flow-canvas` add-on pins @xyflow/react 12.12.0. Closed, server-safe graph v1 validation and HTML-safe serialization are separate from the client-only native visual editor. Root `/flow-test` composes two independent editors and application-owned async persistence races. No schema, migration, database, service or environment variable is added. Realtime, Object Storage and Audit Log remain optional application wiring. See [contract](../capabilities/flow-canvas/CAPABILITY.md) and [evaluation](evaluations/FLOW_CANVAS_MODULE_EVALUATION.md). Its reviewed source passed real hosted Chromium and full CI; combined-head CI remains mandatory before merge.
+The independent `flow-canvas` add-on pins @xyflow/react 13.1.0. Closed, server-safe graph v1 validation and HTML-safe serialization are separate from the client-only native visual editor. Root `/flow-test` composes two independent editors and application-owned async persistence races. No schema, migration, database, service or environment variable is added. Realtime, Object Storage and Audit Log remain optional application wiring. See [contract](../capabilities/flow-canvas/CAPABILITY.md) and [evaluation](evaluations/FLOW_CANVAS_MODULE_EVALUATION.md). Its reviewed source passed real hosted Chromium and full CI; combined-head CI remains mandatory before merge.
 
 ## Internationalization (completed)
 

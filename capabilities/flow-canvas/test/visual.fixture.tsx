@@ -1,5 +1,5 @@
 import { act, cleanup, render } from "@testing-library/react";
-import type { Connection, ReactFlowProps } from "@xyflow/react";
+import type { Connection, NodeChange, ReactFlowProps } from "@xyflow/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import FlowCanvasClient from "../../../src/integrations/flow-canvas/FlowCanvasClient";
@@ -66,6 +66,11 @@ function properties(overrides: Partial<ClientProps> = {}): ClientProps {
 		...overrides,
 	};
 }
+// React Flow 13 passes onNodesChange a NodeChangeset; the vendor module is mocked, so load the real class.
+const { NodeChangeset } = await vi.importActual<typeof import("@xyflow/react")>("@xyflow/react");
+function nodesChange(flow: ReactFlowProps, changes: NodeChange[]): void {
+	flow.onNodesChange?.(new NodeChangeset(changes));
+}
 function latest(): ReactFlowProps {
 	const result = vendor.renders.at(-1);
 	if (!result) throw new Error("Expected ReactFlow props");
@@ -86,14 +91,14 @@ describe("FlowCanvasClient vendor boundary (actual component)", () => {
 	test("trusted native dimensions survive controlled updates without entering graph proposals", () => {
 		const options = properties();
 		const view = render(<FlowCanvasClient {...options} />);
-		act(() => latest().onNodesChange?.([{id: nodeId(), type: "dimensions", dimensions: {width: 160, height: 44}}]));
+		act(() => nodesChange(latest(),[{id: nodeId(), type: "dimensions", dimensions: {width: 160, height: 44}}]));
 		expect(options.onPropose).not.toHaveBeenCalled();
 		view.rerender(<FlowCanvasClient {...options} graph={validateGraph(options.graph)} />);
 		expect(latest().nodes?.[0].measured).toEqual({width: 160, height: 44});
-		act(() => latest().onNodesChange?.([{id: nodeId(), type: "dimensions", dimensions: {width: 180, height: 60}}]));
+		act(() => nodesChange(latest(),[{id: nodeId(), type: "dimensions", dimensions: {width: 180, height: 60}}]));
 		view.rerender(<FlowCanvasClient {...options} selected="b" />);
 		expect(latest().nodes?.[0].measured).toEqual({width: 180, height: 60});
-		act(() => latest().onNodesChange?.([{id: nodeId(), type: "position", position: {x: 20, y: 30}}]));
+		act(() => nodesChange(latest(),[{id: nodeId(), type: "position", position: {x: 20, y: 30}}]));
 		const make = vi.mocked(options.onPropose).mock.calls[0][0];
 		expect(make(options.graph).nodes[0]).not.toHaveProperty("measured");
 	});
@@ -102,13 +107,13 @@ describe("FlowCanvasClient vendor boundary (actual component)", () => {
 		const options = properties();
 		const view = render(<FlowCanvasClient {...options} />);
 		const stale = latest();
-		act(() => stale.onNodesChange?.([{id: nodeId(), type: "dimensions", dimensions: {width: 160, height: 44}}]));
+		act(() => nodesChange(stale,[{id: nodeId(), type: "dimensions", dimensions: {width: 160, height: 44}}]));
 		view.rerender(<FlowCanvasClient {...options} graph={{...options.graph, nodes: []}} />);
 		view.rerender(<FlowCanvasClient {...options} />);
 		expect(latest().nodes?.[0].measured).toBeUndefined();
 		view.unmount();
 		render(<FlowCanvasClient {...options} />);
-		act(() => stale.onNodesChange?.([{id: nodeId(), type: "dimensions", dimensions: {width: 999, height: 999}}]));
+		act(() => nodesChange(stale,[{id: nodeId(), type: "dimensions", dimensions: {width: 999, height: 999}}]));
 		expect(latest().nodes?.[0].measured).toBeUndefined();
 	});
 
@@ -122,7 +127,7 @@ describe("FlowCanvasClient vendor boundary (actual component)", () => {
 		const options = properties({ graph: current, onPropose });
 		const view = render(<FlowCanvasClient {...options} />);
 		act(() =>
-			latest().onNodesChange?.([
+			nodesChange(latest(),[
 				{
 					id: nodeId(),
 					type: "position",
@@ -137,7 +142,7 @@ describe("FlowCanvasClient vendor boundary (actual component)", () => {
 		expect(latest().nodes?.[0].position).toEqual({ x: 45, y: 55 });
 		// Vendor keyboard motion emits a position change without an onDragStop.
 		act(() =>
-			latest().onNodesChange?.([
+			nodesChange(latest(),[
 				{
 					id: nodeId(),
 					type: "position",
@@ -160,7 +165,7 @@ describe("FlowCanvasClient vendor boundary (actual component)", () => {
 		if (!oldNodes) throw new Error("Expected controlled vendor nodes");
 		oldNodes[0].position.x = 999;
 		act(() =>
-			latest().onNodesChange?.([
+			nodesChange(latest(),[
 				{
 					id: nodeId(),
 					type: "position",
@@ -186,7 +191,7 @@ describe("FlowCanvasClient vendor boundary (actual component)", () => {
 		view.unmount();
 		render(<FlowCanvasClient {...options} />);
 		act(() => {
-			stale.onNodesChange?.([
+			nodesChange(stale,[
 				{ id: nodeId(0, stale), type: "position", position: { x: 999, y: 20 } },
 			]);
 			stale.onConnect?.(connection(stale));
@@ -195,7 +200,7 @@ describe("FlowCanvasClient vendor boundary (actual component)", () => {
 		expect(options.onPropose).not.toHaveBeenCalled();
 		expect(options.nextId).not.toHaveBeenCalled();
 		act(() =>
-			latest().onNodesChange?.([
+			nodesChange(latest(),[
 				{ id: nodeId(), type: "position", position: { x: 15, y: 20 } },
 			]),
 		);
@@ -265,7 +270,7 @@ describe("FlowCanvasClient vendor boundary (actual component)", () => {
 		expect(latest().nodesConnectable).toBe(false);
 		act(() => {
 			latest().onViewportChange?.({ x: 1, y: 2, zoom: 2 });
-			latest().onNodesChange?.([
+			nodesChange(latest(),[
 				{ id: nodeId(), type: "position", position: { x: 999, y: 20 } },
 			]);
 		});
@@ -305,13 +310,13 @@ describe("FlowCanvasClient vendor boundary (actual component)", () => {
 		}
 		expect(latest().nodes?.[0].selected).toBe(true);
 		act(() =>
-			latest().onNodesChange?.([
+			nodesChange(latest(),[
 				{ id: nodeId(), type: "select", selected: true },
 			]),
 		);
 		expect(options.onSelect).toHaveBeenCalledWith(graph.nodes[0].id);
 		act(() =>
-			latest().onNodesChange?.([
+			nodesChange(latest(),[
 				{ id: nodeId(), type: "position", position: { x: 30, y: 40 } },
 			]),
 		);
@@ -329,7 +334,7 @@ describe("FlowCanvasClient vendor boundary (actual component)", () => {
 		const options = properties();
 		render(<FlowCanvasClient {...options} />);
 		act(() =>
-			latest().onNodesChange?.([
+			nodesChange(latest(),[
 				{ id: nodeId(), type: "select", selected: true },
 				{
 					id: nodeId(),
@@ -353,24 +358,24 @@ for(const readOnly of [false,true])test(`native handles forward connectability s
 });
 test('false-only native deselection clears the semantic target; unrelated false changes do not',()=>{
  const options=properties();render(<FlowCanvasClient {...options}/>);
- act(()=>latest().onNodesChange?.([{id:nodeId(1),type:'select',selected:false}]));expect(options.onSelect).not.toHaveBeenCalled();
- act(()=>latest().onNodesChange?.([{id:nodeId(0),type:'select',selected:false}]));expect(options.onSelect).toHaveBeenCalledExactlyOnceWith('');expect(options.onPropose).not.toHaveBeenCalled();
+ act(()=>nodesChange(latest(),[{id:nodeId(1),type:'select',selected:false}]));expect(options.onSelect).not.toHaveBeenCalled();
+ act(()=>nodesChange(latest(),[{id:nodeId(0),type:'select',selected:false}]));expect(options.onSelect).toHaveBeenCalledExactlyOnceWith('');expect(options.onPropose).not.toHaveBeenCalled();
 });
 for(const reversed of [false,true])test(`selection batches prefer replacement selection regardless of order ${reversed}`,()=>{
  const options=properties();render(<FlowCanvasClient {...options}/>);
  const changes=[{id:nodeId(0),type:'select' as const,selected:false},{id:nodeId(1),type:'select' as const,selected:true}];
- act(()=>latest().onNodesChange?.(reversed?changes.reverse():changes));expect(options.onSelect).toHaveBeenCalledExactlyOnceWith('b');expect(options.onPropose).not.toHaveBeenCalled();
+ act(()=>nodesChange(latest(),reversed?changes.reverse():changes));expect(options.onSelect).toHaveBeenCalledExactlyOnceWith('b');expect(options.onPropose).not.toHaveBeenCalled();
 });
 test('retained native selection callbacks use current selection and final per-node state',()=>{
  const options=properties();const view=render(<FlowCanvasClient {...options}/>);const previous=latest();
  view.rerender(<FlowCanvasClient {...options} selected="b"/>);
- act(()=>previous.onNodesChange?.([{id:nodeId(1,previous),type:'select',selected:true},{id:nodeId(1,previous),type:'select',selected:false}]));
+ act(()=>nodesChange(previous,[{id:nodeId(1,previous),type:'select',selected:true},{id:nodeId(1,previous),type:'select',selected:false}]));
  expect(options.onSelect).toHaveBeenCalledExactlyOnceWith('');
 });
 
 test('read-only native callbacks cannot emit proposals even when directly retained/invoked',()=>{
  const options=properties();const view=render(<FlowCanvasClient {...options}/>);const previous=latest();
  view.rerender(<FlowCanvasClient {...options} readOnly/>);
- act(()=>{previous.onConnect?.(connection(previous));previous.onViewportChange?.({x:50,y:50,zoom:2});previous.onNodesChange?.([{id:nodeId(0,previous),type:'position',position:{x:25,y:50}}]);latest().onConnect?.(connection());});
+ act(()=>{previous.onConnect?.(connection(previous));previous.onViewportChange?.({x:50,y:50,zoom:2});nodesChange(previous,[{id:nodeId(0,previous),type:'position',position:{x:25,y:50}}]);latest().onConnect?.(connection());});
  expect(options.onPropose).not.toHaveBeenCalled();expect(options.nextId).not.toHaveBeenCalled();
 });

@@ -54,6 +54,8 @@
       "build",
       "scripts/ai-compat.ts",
       "--target=node",
+      "--define",
+      "process.env.NODE_ENV=process.env.NODE_ENV",
       "--outfile=ai-compat.mjs"
     ],
     [

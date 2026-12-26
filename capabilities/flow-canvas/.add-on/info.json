@@ -15,10 +15,10 @@
   "license": "MIT",
   "packageAdditions": {
     "dependencies": {
-      "@xyflow/react": "12.12.1"
+      "@xyflow/react": "13.1.0"
     },
     "devDependencies": {
-      "@playwright/test": "1.65.2"
+      "@playwright/test": "1.66.1"
     },
     "scripts": {
       "flow-canvas:unit": "bun scripts/flow-canvas-unit.tsx",

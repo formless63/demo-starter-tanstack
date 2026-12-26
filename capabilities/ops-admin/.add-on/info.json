@@ -24,8 +24,8 @@
       "vitest": "5.1.2"
     },
     "dependencies": {
-      "@t3-oss/env-core": "^0.13.10",
-      "better-auth": "1.7.30",
+      "@t3-oss/env-core": "^0.13.11",
+      "better-auth": "1.7.32",
       "zod": "^4.3.6"
     }
   },

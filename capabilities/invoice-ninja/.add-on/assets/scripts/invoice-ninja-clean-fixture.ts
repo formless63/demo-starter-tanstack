@@ -11,7 +11,7 @@ try {
   run(process.execPath, ['scripts/invoice-ninja-database-fixture.ts'])
   run(process.execPath, ['scripts/invoice-ninja-provider.ts'])
   run(process.execPath, ['x', 'tsc', '--noEmit']); run(process.execPath, ['run', 'build'])
-  run(process.execPath, ['build', 'scripts/invoice-ninja-database-fixture.ts', '--target=node', `--outfile=${directory}/database.mjs`])
+  run(process.execPath, ['build', 'scripts/invoice-ninja-database-fixture.ts', '--target=node','--define','process.env.NODE_ENV=process.env.NODE_ENV', `--outfile=${directory}/database.mjs`])
   run('node', [`${directory}/database.mjs`], { ...process.env, INVOICE_FIXTURE_REMOVE: 'true', INVOICE_FIXTURE_BUN: process.execPath })
   run(process.execPath, ['x', 'tsc', '--noEmit'])
 }

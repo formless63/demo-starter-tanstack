@@ -161,8 +161,10 @@ function Visual({
 			onPaneClick={() => {
 				if (active.current) onSelect("");
 			}}
-			onNodesChange={(changes) => {
+			onNodesChange={(changeset) => {
 				if (!active.current) return;
+				// React Flow 13 delivers an iterable NodeChangeset rather than an array.
+				const changes = [...changeset];
 				for (const change of changes) {
 					if (change.type !== "dimensions" || !originalIds.has(change.id))
 						continue;

@@ -67,16 +67,9 @@ export async function requireOperator(
 	if (!allowed) throw new OpsError("forbidden");
 }
 export type AdapterStatus =
-	| "ok"
-	| "degraded"
-	| "unavailable"
-	| "not-configured"
-	| "timeout";
+	"ok" | "degraded" | "unavailable" | "not-configured" | "timeout";
 export type AdapterCode =
-	| "inspection-failed"
-	| "invalid-result"
-	| "deadline"
-	| "configuration-missing";
+	"inspection-failed" | "invalid-result" | "deadline" | "configuration-missing";
 export type Inspection = {
 	status: "ok" | "degraded" | "unavailable";
 	counts?: Record<string, number>;

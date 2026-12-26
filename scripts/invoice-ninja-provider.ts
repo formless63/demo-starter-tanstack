@@ -9,7 +9,7 @@ import { join } from 'node:path'
 // Official multi-architecture manifest for 5.13.43, resolved from Docker Hub.
 // Its application VERSION.txt is checked again before exercising the API.
 const image = 'invoiceninja/invoiceninja-debian@sha256:c052414958dce9bb186f3da83c8066c84d419092e7a55025b5a7c201eff75387'
-const nodeImage = 'node:26.13.1-alpine'
+const nodeImage = 'node:26.15.1-alpine'
 const suffix = randomUUID().replaceAll('-', '')
 const network = `invoice-native-${suffix}`, database = `${network}-db`, app = `${network}-app`
 const token = randomBytes(32).toString('hex')
@@ -73,7 +73,7 @@ try {
     return r.status === 0
   }, 'API')
   const bundle = join(temporary, 'wire.mjs')
-  const built = spawnSync('bun', ['build', fileURLToPath(new URL('invoice-ninja-provider-wire.ts', import.meta.url)), '--target=node', '--outfile', bundle], { stdio: 'pipe', timeout: 60_000 })
+  const built = spawnSync('bun', ['build', fileURLToPath(new URL('invoice-ninja-provider-wire.ts', import.meta.url)), '--target=node','--define','process.env.NODE_ENV=process.env.NODE_ENV', '--outfile', bundle], { stdio: 'pipe', timeout: 60_000 })
   assert.equal(built.status, 0, 'Native provider wire bundle builds')
   docker(['run', '--rm', '--network', `container:${app}`, '-v', `${bundle}:/fixture.mjs:ro`,
     '-e', 'NODE_ENV=test', '-e', `GS_CLIENT_ID=${seeded.clientId}`, '-e', `GS_FIXTURE_TOKEN=${token}`,
