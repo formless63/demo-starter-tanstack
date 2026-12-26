@@ -11,6 +11,8 @@ This repository is a personal TanStack Start full-stack starter.
 - Keep deployment provider-neutral and secrets out of Git.
 
 ## Working style
+Use task-based branch names such as `fix/upload-timeout`. Keep agent, model and vendor branding out of branch names, commit messages and pull requests. Omit automated attribution, co-author trailers and session links. Before committing or pushing, check the branch and Git author and committer identities. If the host requires a branded branch or supplies a bot identity, stop and report the constraint before publishing. Never invent a human identity.
+
 Inspect existing patterns, make coherent changes, run affected checks, fix regressions, and rerun checks. Ordinary non-destructive tests need no approval. Never test against production.
 
 ## Progressive context
