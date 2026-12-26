@@ -342,3 +342,17 @@ Flow / Canvas source `a1a020cf7e75340e4f833c62db0d0b0e6b38d117` passed all 26 ho
 PWA / Offline is completed, reference-enabled and independently opt-in: public-only inert offline notice, native worker lifecycle and two-phase retirement. See [contract](capabilities/pwa-offline/CAPABILITY.md). There are now twenty-nine completed, reference-enabled capabilities; all generated-consumer defaults remain false.
 
 Source `52f6fcb2309daad9b1474a1c2c313914f3403460` passed all 28 jobs in [hosted CI](https://github.com/formless63/demo-starter-tanstack/actions/runs/37066322525), including real Chromium root/scoped workers, credential omission, privacy boundaries, natural multi-tab updates, actual generated Start production lifecycle, owned retirement and final source-removed HTTP rebuild. That historical promotion is included in the accepted main linked in this document.
+
+## Template releases
+
+`TEMPLATE_VERSION` records the starter release inherited by a new project. See
+[CHANGELOG.md](CHANGELOG.md) for the changes in each version.
+
+On the upstream repository, pushes to main update a single release PR. Use
+Conventional Commit titles such as `feat: add search` or `fix: handle empty uploads`.
+Release Please groups first-parent changes by type. The UTC date of the latest
+preparation sets the version, with suffixes like `-2` for another release that day.
+Merge the release PR to create the GitHub Release and tag. The workflow can be
+rerun manually from main. Enable “Allow GitHub Actions to create and approve
+pull requests” in the upstream Actions settings for automatic PR creation.
+The workflow skips repositories created from this template.
